@@ -1,0 +1,33 @@
+name: QA v0.1.0 emulator
+
+on:
+  workflow_dispatch:
+
+jobs:
+  qa:
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 11
+
+      - uses: gradle/gradle-build-action@v2
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Run emulator QA
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          arch: x86_64
+          profile: Nexus 6
+          script: bash ci/qa-emulator.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emulator-screenshots
+          path: shots/
