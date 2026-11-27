@@ -26,7 +26,6 @@ jobs:
 
       - name: Build signed release APK
         env:
-          STATIONIFY_KEYSTORE_PATH: app/stationify-release.keystore
           STATIONIFY_STORE_PASSWORD: ${{ secrets.STATIONIFY_KEY_PASSWORD }}
           STATIONIFY_KEY_PASSWORD: ${{ secrets.STATIONIFY_KEY_PASSWORD }}
         run: bash ./gradlew assembleRelease
