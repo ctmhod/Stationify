@@ -17,7 +17,7 @@ jobs:
       - uses: gradle/gradle-build-action@v2
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug
+        run: bash ./gradlew assembleDebug
 
       - name: Run emulator QA
         uses: reactivecircus/android-emulator-runner@v2
