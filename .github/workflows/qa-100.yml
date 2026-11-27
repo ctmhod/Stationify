@@ -6,6 +6,9 @@ on:
 jobs:
   qa:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -28,11 +31,13 @@ jobs:
 
       - name: Install emulator and system image
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           sdkmanager --install "platform-tools" "emulator" "system-images;android-31;default;x86_64"
           echo "no" | avdmanager create avd --force -n test -k "system-images;android-31;default;x86_64" --device "Nexus 6"
 
       - name: Boot emulator
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           emulator -avd test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -accel on &
           adb wait-for-device
           for i in $(seq 1 120); do
@@ -46,12 +51,14 @@ jobs:
           adb shell getprop ro.build.version.release
 
       - name: Run QA script
-        run: bash ci/qa-emulator.sh
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          bash ci/qa-emulator.sh
         timeout-minutes: 10
 
       - name: Stop emulator
         if: always()
-        run: adb -s emulator-5554 emu kill || true
+        run: $ANDROID_HOME/platform-tools/adb -s emulator-5554 emu kill || true
 
       - uses: actions/upload-artifact@v4
         if: always()
