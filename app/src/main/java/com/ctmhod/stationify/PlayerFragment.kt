@@ -356,6 +356,23 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
 
 
+    /* Overrides onPlayButtonTapped from CollectionAdapterListener */
+    override fun onPlayButtonTapped(stationUuid: String, playbackState: Int) {
+        when (playbackState) {
+            // PLAYER STATE: PLAYING or BUFFERING
+            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING-> {
+                // stop playback
+                togglePlayback(false, stationUuid, playbackState)
+            }
+            // PLAYER STATE: NOT PLAYING
+            else -> {
+                // start playback
+                togglePlayback(true, stationUuid, playbackState)
+            }
+        }
+    }
+
+
     /* Overrides onChangeImageButtonTapped from CollectionAdapterListener */
     override fun onChangeImageButtonTapped(stationUuid: String) {
         tempStationUuid = stationUuid
