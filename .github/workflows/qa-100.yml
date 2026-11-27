@@ -16,7 +16,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 11
+          java-version: |
+            17
+            11
 
       - uses: gradle/gradle-build-action@v2
 
@@ -32,7 +34,8 @@ jobs:
 
       - name: Install emulator and system image
         run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           sdkmanager --install "platform-tools" "emulator" "system-images;android-31;default;x86_64"
           echo "no" | avdmanager create avd --force -n test -k "system-images;android-31;default;x86_64" --device "Nexus 6"
 
