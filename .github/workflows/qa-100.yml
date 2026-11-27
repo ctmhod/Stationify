@@ -37,12 +37,15 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           sdkmanager --install "platform-tools" "emulator" "system-images;android-31;default;x86_64"
-          echo "no" | avdmanager create avd --force -n test -k "system-images;android-31;default;x86_64" --device "Nexus 6"
 
       - name: Boot emulator
         timeout-minutes: 12
         run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          echo "no" | avdmanager create avd --force -n test -k "system-images;android-31;default;x86_64" --device "Nexus 6"
+          emulator -list-avds
+          ls -la "$HOME/.android/avd" || true
           emulator -avd test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -accel off &
           adb wait-for-device
           for i in $(seq 1 120); do
