@@ -60,7 +60,6 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash ci/qa-emulator.sh
-        timeout-minutes: 10
 
       - name: Stop emulator
         if: always()
