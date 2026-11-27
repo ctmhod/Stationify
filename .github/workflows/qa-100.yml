@@ -9,6 +9,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      SKIP_JDK_VERSION_CHECK: "1"
     steps:
       - uses: actions/checkout@v4
 
