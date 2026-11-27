@@ -40,9 +40,10 @@ jobs:
           echo "no" | avdmanager create avd --force -n test -k "system-images;android-31;default;x86_64" --device "Nexus 6"
 
       - name: Boot emulator
+        timeout-minutes: 12
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          emulator -avd test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -accel on &
+          emulator -avd test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -accel off &
           adb wait-for-device
           for i in $(seq 1 120); do
             if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
@@ -55,6 +56,7 @@ jobs:
           adb shell getprop ro.build.version.release
 
       - name: Run QA script
+        timeout-minutes: 8
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash ci/qa-emulator.sh
