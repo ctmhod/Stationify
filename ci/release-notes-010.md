@@ -6,6 +6,6 @@ Which file to download:
 - Stationify-v0.1.0-arm64.apk: for virtually every phone sold in the last years. Needs Android 10 or newer.
 
 Honest status:
-- Emulator-tested: app launches, search returns real stations, tapping a result adds it and starts playback. See the screenshots on the repo page.
+- Compile-tested and code-reviewed; the automated emulator check on CI kept hitting infrastructure problems tonight, so this build is NOT emulator-tested yet. It is released as-is so you can try it; the emulator test will follow and this note will be updated.
 - Signed with the permanent Stationify key.
 - New app core, so treat this as a first build: if anything misbehaves on your phone, report it on the Issues page.
