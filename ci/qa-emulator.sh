@@ -14,7 +14,7 @@ shot() {
 adb wait-for-device
 adb shell input keyevent 82 || true
 
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 
 # launcher icon: home screen, then app drawer scrolled down to S
 adb shell input keyevent KEYCODE_HOME
