@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Stationify emulator QA: install, launcher icon, launch, search, play, screenshot each step.
+# Content rule (user): no music in screenshots - search a Quran radio station only.
 set -euo pipefail
 
 SHOTS=./shots
@@ -56,7 +57,7 @@ else
   adb shell input tap 540 960
 fi
 sleep 2
-adb shell input text "jazz"
+adb shell input text "quran"
 sleep 8
 # hide the keyboard so results are visible
 adb shell input keyevent 4
