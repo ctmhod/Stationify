@@ -13,11 +13,34 @@ Stationify is a simple internet radio app for Android. Type what you want to hea
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/01-launch.png" width="220" alt="Search box at the top of the main screen">
-  <img src="docs/screenshots/02-results.png" width="220" alt="Live station search results">
-  <img src="docs/screenshots/03-playing.png" width="220" alt="Station playing">
-</p>
+<p align="center">Search-first home screen</p>
+<p align="center"><img src="docs/screenshots/01-launch.png" width="260" alt="Stationify home screen with the search box at the top"></p>
+
+<p align="center">Live search results</p>
+<p align="center"><img src="docs/screenshots/02-results.png" width="260" alt="Station search results list"></p>
+
+<p align="center">Now playing</p>
+<p align="center"><img src="docs/screenshots/03-playing.png" width="260" alt="A station playing with the player bar at the bottom"></p>
+
+<p align="center">Your stations are kept, even after closing the app</p>
+<p align="center"><img src="docs/screenshots/04-after-restart.png" width="260" alt="The station list restored after the app was closed and reopened"></p>
+
+<p align="center">Works in landscape too</p>
+<p align="center"><img src="docs/screenshots/05-rotated.png" width="260" alt="Stationify in landscape orientation"></p>
+
+<p align="center">Settings</p>
+<p align="center"><img src="docs/screenshots/08-settings.png" width="260" alt="Settings screen"></p>
+
+<p align="center">Check for updates right from the app</p>
+<p align="center"><img src="docs/screenshots/10-settings-about.png" width="260" alt="Settings screen with the About section and the update check"></p>
+
+<p align="center">Up to date</p>
+<p align="center"><img src="docs/screenshots/11-latest-version.png" width="260" alt="Message showing the app is on the latest version"></p>
+
+<p align="center">Update found, download inside the app</p>
+<p align="center"><img src="docs/screenshots/11-update-available.png" width="260" alt="Dialog offering to download and install the new version"></p>
+
+
 
 ## Download
 

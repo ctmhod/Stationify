@@ -20,6 +20,7 @@ label = sys.argv[1].lower()
 if not os.path.exists('/tmp/uiu.xml'):
     raise SystemExit
 xml = open('/tmp/uiu.xml', encoding='utf-8', errors='ignore').read()
+matches = []
 for tag in re.findall(r'<node[^>]*>', xml):
     bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
     if not bm:
@@ -29,9 +30,15 @@ for tag in re.findall(r'<node[^>]*>', xml):
         am = re.search(attr + r'="([^"]*)"', tag)
         if am:
             texts.append(am.group(1))
-    if any(label in t.lower() for t in texts):
-        print((int(bm.group(1))+int(bm.group(3)))//2, (int(bm.group(2))+int(bm.group(4)))//2)
-        break
+    hit = [t for t in texts if label in t.lower()]
+    if hit:
+        clickable = 'clickable="true"' in tag
+        cx = (int(bm.group(1))+int(bm.group(3)))//2
+        cy = (int(bm.group(2))+int(bm.group(4)))//2
+        matches.append((0 if clickable else 1, len(min(hit, key=len)), cx, cy))
+if matches:
+    matches.sort()
+    print(matches[0][2], matches[0][3])
 PYEOF
 )
   echo "tap '$1' at $coords"
