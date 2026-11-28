@@ -47,7 +47,7 @@ jobs:
           printf 'avd.ini.encoding=UTF-8\npath=%s/.android/avd/test.avd\npath.rel=avd/test.avd\ntarget=android-31\n' "$HOME" > "$HOME/.android/avd/test.ini"
           echo "QXZkSWQ9dGVzdApQbGF5U3RvcmUuZW5hYmxlZD1mYWxzZQphYmkudHlwZT14ODZfNjQKYXZkLmluaS5kaXNwbGF5bmFtZT10ZXN0CmF2ZC5pbmkuZW5jb2Rpbmc9VVRGLTgKZGlzay5kYXRhUGFydGl0aW9uLnNpemU9NEcKZmFzdGJvb3QuZm9yY2VDb2xkQm9vdD15ZXMKaHcuYWNjZWxlcm9tZXRlcj15ZXMKaHcuYXVkaW9JbnB1dD15ZXMKaHcuYmF0dGVyeT15ZXMKaHcuY2FtZXJhLmJhY2s9ZW11bGF0ZWQKaHcuY2FtZXJhLmZyb250PWVtdWxhdGVkCmh3LmNwdS5hcmNoPXg4Nl82NApody5jcHUubmNvcmU9Mgpody5ncHM9eWVzCmh3LmdwdS5lbmFibGVkPXllcwpody5ncHUubW9kZT1zd2lmdHNoYWRlcl9pbmRpcmVjdApody5rZXlib2FyZD15ZXMKaHcubGNkLmRlbnNpdHk9NDgwCmh3LmxjZC5oZWlnaHQ9MTkyMApody5sY2Qud2lkdGg9MTA4MApody5tYWluS2V5cz1ubwpody5yYW1TaXplPTIwNDgKaHcuc2RDYXJkPW5vCmh3LnNlbnNvcnMub3JpZW50YXRpb249eWVzCmh3LnNlbnNvcnMucHJveGltaXR5PXllcwppbWFnZS5zeXNkaXIuMT1zeXN0ZW0taW1hZ2VzL2FuZHJvaWQtMzEvZGVmYXVsdC94ODZfNjQvCnJ1bnRpbWUubmV0d29yay5sYXRlbmN5PW5vbmUKcnVudGltZS5uZXR3b3JrLnNwZWVkPWZ1bGwKc2hvd0RldmljZUZyYW1lPW5vCnNraW4uZHluYW1pYz15ZXMKc2tpbi5uYW1lPTEwODB4MTkyMApza2luLnBhdGg9X25vX3NraW4KdGFnLmRpc3BsYXk9RGVmYXVsdAp0YWcuaWQ9ZGVmYXVsdAp2bS5oZWFwU2l6ZT0yNTYK" | base64 -d > "$HOME/.android/avd/test.avd/config.ini"
           emulator -list-avds
-          emulator -avd test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -accel off &
+          emulator -avd test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect &
           adb wait-for-device
           for i in $(seq 1 120); do
             if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
