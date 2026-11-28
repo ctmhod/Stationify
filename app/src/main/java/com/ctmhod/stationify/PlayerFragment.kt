@@ -106,6 +106,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private var playerState: PlayerState = PlayerState()
     private var listLayoutState: Parcelable? = null
     private var tempStationUuid: String = String()
+    private lateinit var stationListView: View
     private lateinit var searchBoxCard: MaterialCardView
     private lateinit var searchBoxView: SearchView
     private var searchActive: Boolean = false
@@ -282,6 +283,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
     /* Sets up the always-visible station search box and its result list */
     private fun setupSearchViews(rootView: View) {
+        stationListView = rootView.findViewById(R.id.station_list)
         searchBoxCard = rootView.findViewById(R.id.search_box_card)
         searchBoxView = rootView.findViewById(R.id.station_search_box_view)
         searchResultsContainer = rootView.findViewById(R.id.search_results_container)
@@ -321,6 +323,11 @@ class PlayerFragment: Fragment(), CoroutineScope,
         if (layoutParams.gravity != newGravity) {
             layoutParams.gravity = newGravity
             searchBoxCard.layoutParams = layoutParams
+        }
+        // keep list content clear of the top-pinned pill only when stations exist
+        val topPadding: Int = if (atTop && collection.stations.isNotEmpty()) (88 * resources.displayMetrics.density).toInt() else 0
+        if (stationListView.paddingTop != topPadding) {
+            stationListView.setPadding(0, topPadding, 0, 0)
         }
     }
 
