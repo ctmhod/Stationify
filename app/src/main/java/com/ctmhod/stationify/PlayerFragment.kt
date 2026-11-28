@@ -39,9 +39,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.view.inputmethod.InputMethodManager
 import android.widget.ProgressBar
 import androidx.appcompat.widget.SearchView
+import androidx.navigation.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textview.MaterialTextView
@@ -107,6 +109,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private var listLayoutState: Parcelable? = null
     private var tempStationUuid: String = String()
     private lateinit var stationListView: View
+    private lateinit var playerContentFrame: FrameLayout
+    private lateinit var onboardingSearchSlot: ViewGroup
     private lateinit var searchBoxCard: MaterialCardView
     private lateinit var searchBoxView: SearchView
     private var searchActive: Boolean = false
@@ -284,6 +288,9 @@ class PlayerFragment: Fragment(), CoroutineScope,
     /* Sets up the always-visible station search box and its result list */
     private fun setupSearchViews(rootView: View) {
         stationListView = rootView.findViewById(R.id.station_list)
+        playerContentFrame = rootView.findViewById(R.id.player_content_frame)
+        onboardingSearchSlot = rootView.findViewById(R.id.onboarding_search_slot)
+        rootView.findViewById<ImageButton>(R.id.settings_button).setOnClickListener { it.findNavController().navigate(R.id.settings_destination) }
         searchBoxCard = rootView.findViewById(R.id.search_box_card)
         searchBoxView = rootView.findViewById(R.id.station_search_box_view)
         searchResultsContainer = rootView.findViewById(R.id.search_results_container)
@@ -314,18 +321,31 @@ class PlayerFragment: Fragment(), CoroutineScope,
     }
 
 
-    /* Keeps the search box centered on an empty collection, pinned to the top while searching */
+    /* Empty collection: the search box sits in the onboarding flow below the app icon.
+       Searching or stations present: it is pinned to the top of the screen. */
     private fun updateSearchBoxPosition() {
         if (!this@PlayerFragment::searchBoxCard.isInitialized) return
         val atTop: Boolean = searchActive || collection.stations.isNotEmpty()
-        val layoutParams: FrameLayout.LayoutParams = searchBoxCard.layoutParams as FrameLayout.LayoutParams
-        val newGravity: Int = if (atTop) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.CENTER
-        if (layoutParams.gravity != newGravity) {
-            layoutParams.gravity = newGravity
-            searchBoxCard.layoutParams = layoutParams
+        val density: Float = resources.displayMetrics.density
+        val currentParent: ViewGroup? = searchBoxCard.parent as? ViewGroup
+        if (atTop) {
+            if (currentParent !== playerContentFrame) {
+                currentParent?.removeView(searchBoxCard)
+                val layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                layoutParams.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                layoutParams.marginStart = (24 * density).toInt()
+                layoutParams.marginEnd = (76 * density).toInt()
+                layoutParams.topMargin = (16 * density).toInt()
+                playerContentFrame.addView(searchBoxCard, layoutParams)
+            }
+        } else {
+            if (currentParent !== onboardingSearchSlot) {
+                currentParent?.removeView(searchBoxCard)
+                onboardingSearchSlot.addView(searchBoxCard, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            }
         }
         // keep list content clear of the top-pinned pill only when stations exist
-        val topPadding: Int = if (atTop && collection.stations.isNotEmpty()) (88 * resources.displayMetrics.density).toInt() else 0
+        val topPadding: Int = if (atTop && collection.stations.isNotEmpty()) (88 * density).toInt() else 0
         if (stationListView.paddingTop != topPadding) {
             stationListView.setPadding(0, topPadding, 0, 0)
         }

@@ -32,8 +32,29 @@ adb shell am start -n com.ctmhod.stationify/.MainActivity
 sleep 12
 shot 01-launch.png
 
-# tap the centered search box and type a query
-adb shell input tap 540 960
+# tap the centered search box (locate it via UI dump, fallback to fixed coords)
+coords=""
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+if [ -f /tmp/ui.xml ]; then
+  coords=$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/search_box_card"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if m:
+    x = (int(m.group(1)) + int(m.group(3))) // 2
+    y = (int(m.group(2)) + int(m.group(4))) // 2
+    print(f"{x} {y}")
+PYEOF
+)
+fi
+if [ -n "$coords" ]; then
+  echo "tapping search box at $coords"
+  adb shell input tap $coords
+else
+  echo "search box not found in UI dump, tapping fallback coords"
+  adb shell input tap 540 960
+fi
 sleep 2
 adb shell input text "jazz"
 sleep 8

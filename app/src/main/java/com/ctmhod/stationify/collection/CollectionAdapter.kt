@@ -96,18 +96,9 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
     /* Overrides onCreateViewHolder */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
 
-        when (viewType) {
-            Keys.VIEW_TYPE_ADD_NEW -> {
-                // get view, put view into holder and return
-                val v = LayoutInflater.from(parent.context).inflate(R.layout.card_add_new_station, parent, false)
-                return AddNewViewHolder(v)
-            }
-            else -> {
-                // get view, put view into holder and return
-                val v = LayoutInflater.from(parent.context).inflate(R.layout.card_station, parent, false)
-                return StationViewHolder(v)
-            }
-        }
+        // get view, put view into holder and return
+        val v = LayoutInflater.from(parent.context).inflate(R.layout.card_station, parent, false)
+        return StationViewHolder(v)
     }
 
 
@@ -115,15 +106,6 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
 
         when (holder) {
-
-            // CASE ADD NEW CARD
-            is AddNewViewHolder -> {
-                // get reference to StationViewHolder
-                val addNewViewHolder: AddNewViewHolder = holder
-                addNewViewHolder.settingsButtonView.setOnClickListener {
-                    it.findNavController().navigate(R.id.settings_destination)
-                }
-            }
 
             // CASE STATION CARD
             is StationViewHolder -> {
@@ -365,17 +347,13 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
 
     /* Overrides getItemViewType */
     override fun getItemViewType(position: Int): Int {
-        when (isPositionFooter(position)) {
-            true -> return Keys.VIEW_TYPE_ADD_NEW
-            false -> return Keys.VIEW_TYPE_STATION
-        }
+        return Keys.VIEW_TYPE_STATION
     }
 
 
     /* Overrides getItemCount */
     override fun getItemCount(): Int {
-        // +1 ==> the add station card
-        return collection.stations.size + 1
+        return collection.stations.size
     }
 
 
@@ -506,9 +484,6 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
     /*
      * Inner class: ViewHolder for the Add New Station action
      */
-    private inner class AddNewViewHolder (listItemAddNewLayout: View) : RecyclerView.ViewHolder(listItemAddNewLayout) {
-        val settingsButtonView: MaterialButton = listItemAddNewLayout.findViewById(R.id.card_settings)
-    }
     /*
      * End of inner class
      */
