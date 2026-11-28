@@ -42,6 +42,9 @@ Stationify is a simple internet radio app for Android. Type what you want to hea
 
 
 
+<p align="center">Allow installation, then install the update</p>
+<p align="center"><img src="docs/screenshots/13-allow-installation.png" width="260" alt="Prompt asking to allow Stationify to install the downloaded update"></p>
+
 ## Download
 
 Get the latest signed APK from the [Releases](https://github.com/ctmhod/Stationify/releases) page. Requires Android 10 or newer.
