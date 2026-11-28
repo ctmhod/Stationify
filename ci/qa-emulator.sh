@@ -64,9 +64,32 @@ adb shell input keyevent 4
 sleep 2
 shot 02-results.png
 
-# tap the first search result -> should add + start playback
+# tap the first search result -> battery permission prompt should appear first
 adb shell input tap 540 420
-sleep 12
+sleep 6
+shot 03a-battery-prompt.png
+# accept "let app run in background" so playback can start
+coords=""
+adb shell uiautomator dump /sdcard/ui2.xml >/dev/null 2>&1 || true
+adb pull /sdcard/ui2.xml /tmp/ui2.xml >/dev/null 2>&1 || true
+if [ -f /tmp/ui2.xml ]; then
+  coords=$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/ui2.xml', encoding='utf-8', errors='ignore').read()
+for label in ('Allow', 'ALLOW', 'allow'):
+    for m in re.finditer(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % label, xml):
+        x = (int(m.group(1)) + int(m.group(3))) // 2
+        y = (int(m.group(2)) + int(m.group(4))) // 2
+        print(f"{x} {y}")
+        raise SystemExit
+PYEOF
+)
+fi
+if [ -n "$coords" ]; then
+  echo "accepting battery prompt at $coords"
+  adb shell input tap $coords
+fi
+sleep 10
 shot 03-playing.png
 
 echo "QA done"

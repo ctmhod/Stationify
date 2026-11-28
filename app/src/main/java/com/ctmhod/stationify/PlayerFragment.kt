@@ -28,8 +28,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Parcelable
+import android.os.PowerManager
 import android.os.ResultReceiver
 import android.provider.MediaStore
+import android.provider.Settings
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
@@ -109,11 +111,10 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private var listLayoutState: Parcelable? = null
     private var tempStationUuid: String = String()
     private lateinit var stationListView: View
-    private lateinit var playerContentFrame: FrameLayout
-    private lateinit var onboardingSearchSlot: ViewGroup
     private lateinit var searchBoxCard: MaterialCardView
     private lateinit var searchBoxView: SearchView
     private var searchActive: Boolean = false
+    private var pendingPlaybackAfterBatteryPrompt: Pair<String, Int>? = null
     private lateinit var searchResultsContainer: View
     private lateinit var searchProgress: ProgressBar
     private lateinit var searchNoResults: MaterialTextView
@@ -224,6 +225,12 @@ class PlayerFragment: Fragment(), CoroutineScope,
         PreferencesHelper.registerPreferenceChangeListener(this as SharedPreferences.OnSharedPreferenceChangeListener)
         // toggle download progress indicator
         layout.toggleDownloadProgressIndicator()
+        // continue playback that was waiting for the battery permission prompt
+        val pendingPlayback: Pair<String, Int>? = pendingPlaybackAfterBatteryPrompt
+        if (pendingPlayback != null) {
+            pendingPlaybackAfterBatteryPrompt = null
+            playStation(pendingPlayback.first, pendingPlayback.second)
+        }
     }
 
 
@@ -288,8 +295,6 @@ class PlayerFragment: Fragment(), CoroutineScope,
     /* Sets up the always-visible station search box and its result list */
     private fun setupSearchViews(rootView: View) {
         stationListView = rootView.findViewById(R.id.station_list)
-        playerContentFrame = rootView.findViewById(R.id.player_content_frame)
-        onboardingSearchSlot = rootView.findViewById(R.id.onboarding_search_slot)
         rootView.findViewById<ImageButton>(R.id.settings_button).setOnClickListener { it.findNavController().navigate(R.id.settings_destination) }
         searchBoxCard = rootView.findViewById(R.id.search_box_card)
         searchBoxView = rootView.findViewById(R.id.station_search_box_view)
@@ -317,37 +322,27 @@ class PlayerFragment: Fragment(), CoroutineScope,
                 return true
             }
         })
-        updateSearchBoxPosition()
     }
 
 
-    /* Empty collection: the search box sits in the onboarding flow below the app icon.
-       Searching or stations present: it is pinned to the top of the screen. */
-    private fun updateSearchBoxPosition() {
-        if (!this@PlayerFragment::searchBoxCard.isInitialized) return
-        val atTop: Boolean = searchActive || collection.stations.isNotEmpty()
-        val density: Float = resources.displayMetrics.density
-        val currentParent: ViewGroup? = searchBoxCard.parent as? ViewGroup
-        if (atTop) {
-            if (currentParent !== playerContentFrame) {
-                currentParent?.removeView(searchBoxCard)
-                val layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                layoutParams.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                layoutParams.leftMargin = (24 * density).toInt()
-                layoutParams.rightMargin = (76 * density).toInt()
-                layoutParams.topMargin = (16 * density).toInt()
-                playerContentFrame.addView(searchBoxCard, layoutParams)
-            }
+    /* Starts playback of a station (waits for the service if needed) */
+    private fun playStation(stationUuid: String, playbackState: Int) {
+        if (playerServiceConnected && this@PlayerFragment::playerController.isInitialized) {
+            togglePlayback(true, stationUuid, playbackState)
         } else {
-            if (currentParent !== onboardingSearchSlot) {
-                currentParent?.removeView(searchBoxCard)
-                onboardingSearchSlot.addView(searchBoxCard, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            }
+            pendingPlayUuid = stationUuid
         }
-        // keep list content clear of the top-pinned pill only when stations exist
-        val topPadding: Int = if (atTop && collection.stations.isNotEmpty()) (88 * density).toInt() else 0
-        if (stationListView.paddingTop != topPadding) {
-            stationListView.setPadding(0, topPadding, 0, 0)
+    }
+
+
+    /* Asks for the unrestricted battery permission before the first playback, then plays */
+    private fun startPlaybackWithBatteryCheck(stationUuid: String, playbackState: Int) {
+        val powerManager: PowerManager = (activity as Context).getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (powerManager.isIgnoringBatteryOptimizations((activity as Context).packageName)) {
+            playStation(stationUuid, playbackState)
+        } else {
+            pendingPlaybackAfterBatteryPrompt = Pair(stationUuid, playbackState)
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${(activity as Context).packageName}")))
         }
     }
 
@@ -358,11 +353,9 @@ class PlayerFragment: Fragment(), CoroutineScope,
         if (searchString.length < 2) {
             searchActive = false
             searchResultsContainer.isGone = true
-            updateSearchBoxPosition()
-            return
+                return
         }
         searchActive = true
-        updateSearchBoxPosition()
         searchResultsContainer.isGone = false
         searchProgress.isGone = false
         searchNoResults.isGone = true
@@ -388,7 +381,6 @@ class PlayerFragment: Fragment(), CoroutineScope,
         searchResultsContainer.isGone = true
         searchBoxView.setQuery(String(), false)
         searchBoxView.clearFocus()
-        updateSearchBoxPosition()
         // add station to collection and play it
         val newStation: Station = radioBrowserResult.toStation()
         if (newStation.radioBrowserStationUuid.isNotEmpty()) {
@@ -397,12 +389,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
                 val contentType: NetworkHelper.ContentType = deferred.await()
                 newStation.streamContent = contentType.type
                 collection = CollectionHelper.addStation(activity as Context, collection, newStation)
-                // start playback of the new station
-                if (playerServiceConnected && this@PlayerFragment::playerController.isInitialized) {
-                    togglePlayback(true, newStation.uuid, playerState.playbackState)
-                } else {
-                    pendingPlayUuid = newStation.uuid
-                }
+                // ask for the battery permission first, then start playback of the new station
+                startPlaybackWithBatteryCheck(newStation.uuid, playerState.playbackState)
             }
         }
     }
@@ -419,8 +407,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
             }
             // PLAYER STATE: NOT PLAYING
             else -> {
-                // start playback
-                togglePlayback(true, stationUuid, playbackState)
+                // ask for the battery permission first, then start playback
+                startPlaybackWithBatteryCheck(stationUuid, playbackState)
             }
         }
     }
@@ -650,8 +638,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
             playerState = PreferencesHelper.loadPlayerState()
             // toggle onboarding layout
             onboarding = layout.toggleOnboarding(activity as Context, collection.stations.size)
-            updateSearchBoxPosition()
-            // get station
+                // get station
             station = CollectionHelper.getStation(collection, playerState.stationUuid)
             // update player views
             layout.updatePlayerViews(activity as Context, station, playerState.playbackState)
