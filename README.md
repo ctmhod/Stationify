@@ -14,7 +14,7 @@ Stationify is a simple internet radio app for Android. Type what you want to hea
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/01-launch.png" width="220" alt="Search box centered on the main screen">
+  <img src="docs/screenshots/01-launch.png" width="220" alt="Search box at the top of the main screen">
   <img src="docs/screenshots/02-results.png" width="220" alt="Live station search results">
   <img src="docs/screenshots/03-playing.png" width="220" alt="Station playing">
 </p>
