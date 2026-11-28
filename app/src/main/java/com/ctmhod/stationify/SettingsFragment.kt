@@ -246,7 +246,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         // set up "Resume playback on start" preference
         val preferenceAutoResume: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context)
         preferenceAutoResume.title = getString(R.string.pref_auto_resume_title)
-        preferenceAutoResume.setIcon(R.drawable.ic_shortcut_play_circle_24dp)
+        preferenceAutoResume.setIcon(R.drawable.ic_resume_24dp)
         preferenceAutoResume.key = Keys.PREF_AUTO_RESUME
         preferenceAutoResume.summaryOn = getString(R.string.pref_auto_resume_summary_on)
         preferenceAutoResume.summaryOff = getString(R.string.pref_auto_resume_summary_off)
@@ -279,6 +279,10 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         preferenceCategoryAbout.contains(preferenceReportIssue)
         preferenceCategoryAbout.contains(preferenceContact)
 
+
+        for (category in listOf(preferenceCategoryGeneral, preferenceCategoryMaintenance, preferenceCategoryAdvanced, preferenceCategoryAbout)) {
+            category.isIconSpaceReserved = false
+        }
 
         // setup preference screen
         screen.addPreference(preferenceCategoryGeneral)

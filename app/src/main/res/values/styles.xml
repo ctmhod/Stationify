@@ -13,6 +13,10 @@
         <!-- Use "light" Status Bar -->
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@color/status_bar_background</item>
+        <item name="android:textAppearanceListItem">@style/SettingsItemTitle</item>
+        <item name="android:textAppearanceListItemSecondary">@style/SettingsItemSummary</item>
+        <item name="preferenceCategoryTitleTextAppearance">@style/SettingsCategoryTitle</item>
+        <item name="preferenceCategoryTitleTextColor">@color/text_default</item>
 
     </style>
 
@@ -45,6 +49,17 @@
         <item name="cornerSize">0dp</item>
         <item name="cornerFamilyTopLeft">cut</item>
         <item name="cornerSizeTopLeft">20dp</item>
+    </style>
+
+    <style name="SettingsItemTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">19sp</item>
+    </style>
+    <style name="SettingsItemSummary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="SettingsCategoryTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
 </resources>

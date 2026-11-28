@@ -187,6 +187,11 @@ PYEOF
 [ -n "$coords" ] && adb shell input tap $coords
 sleep 4
 shot 08-settings.png
+adb shell input swipe 540 1500 540 400 400
+sleep 2
+adb shell input swipe 540 1500 540 400 400
+sleep 2
+shot 08b-settings-bottom.png
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 
