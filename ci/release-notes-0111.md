@@ -4,6 +4,7 @@
 
 ### What's new
 - The universal APK now shows first in the release's file list.
+- App icon: the S is lighter and brighter again, true to the original artwork (it had been darkened by mistake), slightly larger and not clipped.
 
 ### Tested
 - Release build compiles and signs cleanly. Emulator QA (Android 12): install, launch, search, playback start, card tap, force-stop and relaunch, Arabic-locale persistence, settings, update check and download dialogs.
