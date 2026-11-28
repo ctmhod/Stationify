@@ -92,4 +92,86 @@ fi
 sleep 10
 shot 03-playing.png
 
+# === persistence test: force-stop, inspect storage, relaunch ===
+echo "--- persistence: storage before force-stop ---"
+adb shell ls -la /sdcard/Android/data/com.ctmhod.stationify/files/collection/ || true
+adb shell cat /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json | head -c 400 || true
+adb shell am force-stop com.ctmhod.stationify
+sleep 3
+echo "--- persistence: storage after force-stop ---"
+adb shell ls -la /sdcard/Android/data/com.ctmhod.stationify/files/collection/ || true
+adb shell am start -n com.ctmhod.stationify/.MainActivity
+sleep 10
+shot 04-after-restart.png
+
+# === rotation test ===
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+sleep 4
+shot 05-rotated.png
+adb shell settings put system user_rotation 0
+adb shell settings put system accelerometer_rotation 1
+sleep 3
+
+# === bad stream URL test ===
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+coords=$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/search_box_card"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if m:
+    print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
+PYEOF
+)
+[ -n "$coords" ] && adb shell input tap $coords
+sleep 2
+adb shell input text "http://example.invalid/nostream"
+sleep 2
+adb shell input keyevent 66
+sleep 8
+shot 06-bad-url.png
+
+# === offline test ===
+adb shell svc wifi disable || true
+adb shell svc data disable || true
+sleep 2
+coords=$(python3 - <<'PYEOF'
+import re, subprocess
+subprocess.run(['adb','shell','uiautomator','dump','/sdcard/ui.xml'], capture_output=True)
+subprocess.run(['adb','pull','/sdcard/ui.xml','/tmp/ui.xml'], capture_output=True)
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/search_box_card"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if m:
+    print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
+PYEOF
+)
+[ -n "$coords" ] && adb shell input tap $coords
+sleep 2
+adb shell input text "quran"
+sleep 8
+shot 07-offline-search.png
+adb shell svc wifi enable || true
+adb shell svc data enable || true
+sleep 6
+
+# === settings screen shot ===
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+coords=$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+for pat in (r'content-desc="Settings"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', r'resource-id="com\.ctmhod\.stationify:id/settings_button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'):
+    m = re.search(pat, xml)
+    if m:
+        print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
+        break
+PYEOF
+)
+[ -n "$coords" ] && adb shell input tap $coords
+sleep 4
+shot 08-settings.png
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+
 echo "QA done"
