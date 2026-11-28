@@ -1,4 +1,4 @@
-name: Release v0.1.5
+name: Release v0.1.6
 
 on:
   workflow_dispatch:
@@ -33,10 +33,10 @@ jobs:
       - name: Verify APK
         run: |
           ls -la app/build/outputs/apk/release/
-          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk Stationify-v0.1.5-arm64.apk
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk Stationify-v0.1.6-arm64.apk
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: stationify-v015-apk
-          path: Stationify-v0.1.5-arm64.apk
+          name: stationify-v016-apk
+          path: Stationify-v0.1.6-arm64.apk

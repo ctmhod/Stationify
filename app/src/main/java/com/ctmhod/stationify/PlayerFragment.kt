@@ -105,6 +105,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private lateinit var playerController: PlayerController
     private var collection: Collection = Collection()
     private var playerServiceConnected: Boolean = false
+    private var resumedOnStart: Boolean = false
     private var onboarding: Boolean = false
     private var station: Station = Station()
     private var playerState: PlayerState = PlayerState()
@@ -723,6 +724,15 @@ class PlayerFragment: Fragment(), CoroutineScope,
             if (pendingPlayUuid.isNotEmpty()) {
                 togglePlayback(true, pendingPlayUuid, PlaybackStateCompat.STATE_NONE)
                 pendingPlayUuid = String()
+            }
+
+            // resume playback of the last station if enabled and it was playing when the app was closed
+            if (!resumedOnStart && pendingPlayUuid.isEmpty()
+                    && PreferencesHelper.loadAutoResume()
+                    && playerState.stationUuid.isNotEmpty()
+                    && playerState.playbackState == PlaybackStateCompat.STATE_PLAYING) {
+                resumedOnStart = true
+                playerController.play(playerState.stationUuid)
             }
         }
 

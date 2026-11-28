@@ -243,10 +243,21 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         }
 
 
+        // set up "Resume playback on start" preference
+        val preferenceAutoResume: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context)
+        preferenceAutoResume.title = getString(R.string.pref_auto_resume_title)
+        preferenceAutoResume.setIcon(R.drawable.ic_shortcut_play_circle_24dp)
+        preferenceAutoResume.key = Keys.PREF_AUTO_RESUME
+        preferenceAutoResume.summaryOn = getString(R.string.pref_auto_resume_summary_on)
+        preferenceAutoResume.summaryOff = getString(R.string.pref_auto_resume_summary_off)
+        preferenceAutoResume.setDefaultValue(PreferencesHelper.loadAutoResume())
+
+
         // set preference categories
         val preferenceCategoryGeneral: PreferenceCategory = PreferenceCategory(activity as Context)
         preferenceCategoryGeneral.title = getString(R.string.pref_general_title)
         preferenceCategoryGeneral.contains(preferenceThemeSelection)
+        preferenceCategoryGeneral.contains(preferenceAutoResume)
 
         val preferenceCategoryMaintenance: PreferenceCategory = PreferenceCategory(activity as Context)
         preferenceCategoryMaintenance.title = getString(R.string.pref_maintenance_title)
@@ -272,6 +283,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         // setup preference screen
         screen.addPreference(preferenceCategoryGeneral)
         screen.addPreference(preferenceThemeSelection)
+        screen.addPreference(preferenceAutoResume)
         screen.addPreference(preferenceCategoryMaintenance)
         screen.addPreference(preferenceUpdateStationImages)
 //        screen.addPreference(preferenceUpdateCollection)

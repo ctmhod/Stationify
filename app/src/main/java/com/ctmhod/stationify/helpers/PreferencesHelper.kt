@@ -63,6 +63,12 @@ object PreferencesHelper {
     }
 
 
+    /* Loads auto resume true or false - defaults to true */
+    fun loadAutoResume(): Boolean {
+        return sharedPreferences.getBoolean(Keys.PREF_AUTO_RESUME, true)
+    }
+
+
     /* Saves keepDebugLog true or false */
     fun saveKeepDebugLog(keepDebugLog: Boolean = false) {
         sharedPreferences.edit {
