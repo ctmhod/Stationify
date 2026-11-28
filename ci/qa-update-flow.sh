@@ -74,6 +74,18 @@ tap_text "Check for updates"
 sleep 10
 shot "11-$1.png"
 if [ "$1" = "update-available" ]; then
+  UPD=/sdcard/Android/data/com.ctmhod.stationify/files/updates
+  list_updates() { adb shell "ls -la $UPD 2>&1 || su 0 ls -la $UPD 2>&1" | tr -d '\r'; }
+  # cancel-then-retry: start the download, cancel it with Back, check for updates again, download again
+  tap_text "Download"
+  sleep 2
+  shot 12a-update-progress-before-cancel.png
+  adb shell input keyevent 4
+  sleep 3
+  echo "== updates dir after cancel =="; list_updates
+  tap_text "Check for updates"
+  sleep 8
+  shot 12b-update-available-again.png
   tap_text "Download"
   sleep 6
   shot 12-update-progress.png
@@ -82,7 +94,17 @@ if [ "$1" = "update-available" ]; then
     sleep 5
   done
   shot 13-update-install-prompt.png
+  echo "== updates dir after retry =="; list_updates
   tap_text "Open Settings" || true
   sleep 3
   shot 14-update-unknown-sources.png
+  # allow the permission and go back: the installer must start directly, exactly once
+  tap_text "Allow from this source" || true
+  sleep 2
+  adb shell input keyevent 4
+  sleep 6
+  shot 15-after-permission-installer.png
+  dump_ui || true
+  echo "installer screens on top: $(grep -ci 'Do you want to install\|packageinstaller' /tmp/uiu.xml || true)"
+  echo "== updates dir at end =="; list_updates
 fi
