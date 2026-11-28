@@ -76,9 +76,10 @@ shot "11-$1.png"
 if [ "$1" = "update-available" ]; then
   UPD=/sdcard/Android/data/com.ctmhod.stationify/files/updates
   list_updates() { adb shell "ls -la $UPD 2>&1 || su 0 ls -la $UPD 2>&1" | tr -d '\r'; }
-  # cancel-then-retry: start the download, cancel it with Back, check for updates again, download again
+  # cancel-then-retry: throttle the network so the download is still running, cancel with Back, check again, download again
+  adb emu network speed edge || echo "WARN: could not throttle network"
   tap_text "Download"
-  sleep 2
+  sleep 6
   shot 12a-update-progress-before-cancel.png
   adb shell input keyevent 4
   sleep 3
@@ -87,7 +88,9 @@ if [ "$1" = "update-available" ]; then
   sleep 8
   shot 12b-update-available-again.png
   tap_text "Download"
+  adb emu network speed full || true
   sleep 6
+  echo "== updates dir during retry =="; list_updates
   shot 12-update-progress.png
   for i in $(seq 1 20); do
     if dump_ui && grep -qi "Do you want to install\|>Install<\|install other apps\|Open Settings" /tmp/uiu.xml; then break; fi
