@@ -34,7 +34,9 @@ jobs:
         run: |
           ls -la app/build/outputs/apk/release/
           mkdir -p out
-          cp app/build/outputs/apk/release/app-universal-release.apk out/Stationify-v0.1.10.apk
+          for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
+            cp app/build/outputs/apk/release/app-$abi-release.apk out/Stationify-v0.1.10-$abi.apk
+          done
           ls -la out
 
       - name: Upload signed APKs
