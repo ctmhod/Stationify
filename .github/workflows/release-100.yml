@@ -1,4 +1,4 @@
-name: Release v0.1.1
+name: Release v0.1.2
 
 on:
   workflow_dispatch:
@@ -33,15 +33,15 @@ jobs:
       - name: Verify APK
         run: |
           ls -la app/build/outputs/apk/release/
-          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk Stationify-v0.1.1-arm64.apk
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk Stationify-v0.1.2-arm64.apk
 
       - name: Create release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git tag v0.1.1
-          git push origin v0.1.1
-          gh release create v0.1.1 \
-            --title "Stationify v0.1.1" \
-            --notes-file ci/release-notes-011.md \
-            Stationify-v0.1.1-arm64.apk
+          git tag v0.1.2
+          git push origin v0.1.2
+          gh release create v0.1.2 \
+            --title "Stationify v0.1.2" \
+            --notes-file ci/release-notes-012.md \
+            Stationify-v0.1.2-arm64.apk
