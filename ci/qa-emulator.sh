@@ -104,6 +104,22 @@ adb shell am start -n com.ctmhod.stationify/.MainActivity
 sleep 10
 shot 04-after-restart.png
 
+# === station card tap: card has no play button now; tapping the card must start playback ===
+adb shell uiautomator dump /sdcard/card.xml >/dev/null 2>&1 || true
+adb pull /sdcard/card.xml /tmp/card.xml >/dev/null 2>&1 || true
+cardxy=$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/card.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/station_name"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml) or re.search(r'text="[^"]*Quran[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if m:
+    print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
+PYEOF
+)
+echo "card tap at: $cardxy"
+[ -n "$cardxy" ] && adb shell input tap $cardxy
+sleep 8
+shot 04b-card-tapped.png
+
 # === rotation test ===
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
