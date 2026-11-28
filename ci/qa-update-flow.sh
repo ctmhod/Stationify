@@ -4,12 +4,21 @@
 set -e
 mkdir -p shots
 shot() { adb shell screencap -p /sdcard/shot.png && adb pull /sdcard/shot.png "shots/$1" >/dev/null; echo "saved shots/$1"; }
+dump_ui() {
+  rm -f /tmp/uiu.xml
+  for i in 1 2 3 4 5; do
+    adb shell uiautomator dump /sdcard/uiu.xml >/dev/null 2>&1 && adb pull /sdcard/uiu.xml /tmp/uiu.xml >/dev/null 2>&1 && [ -s /tmp/uiu.xml ] && return 0
+    sleep 4
+  done
+  return 1
+}
 tap_text() {
-  adb shell uiautomator dump /sdcard/uiu.xml >/dev/null 2>&1 || true
-  adb pull /sdcard/uiu.xml /tmp/uiu.xml >/dev/null 2>&1 || true
+  dump_ui || echo "WARN: uiautomator dump failed"
   coords=$(python3 - "$1" <<'PYEOF'
-import re, sys
+import re, sys, os
 label = sys.argv[1]
+if not os.path.exists('/tmp/uiu.xml'):
+    raise SystemExit
 xml = open('/tmp/uiu.xml', encoding='utf-8', errors='ignore').read()
 pat = r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
 for m in re.finditer(pat, xml):
@@ -19,7 +28,7 @@ for m in re.finditer(pat, xml):
 PYEOF
 )
   echo "tap '$1' at $coords"
-  if [ -n "$coords" ]; then adb shell input tap $coords; else echo "WARN: '$1' not found"; fi
+  if [ -n "$coords" ]; then adb shell input tap $coords; else echo "WARN: '$1' not found"; return 1; fi
   return 0
 }
 
@@ -47,13 +56,11 @@ if [ "$1" = "update-available" ]; then
   sleep 6
   shot 12-update-progress.png
   for i in $(seq 1 20); do
-    adb shell uiautomator dump /sdcard/uiu.xml >/dev/null 2>&1 || true
-    adb pull /sdcard/uiu.xml /tmp/uiu.xml >/dev/null 2>&1 || true
-    if grep -qi "Do you want to install\|>Install<\|install other apps\|Open Settings" /tmp/uiu.xml; then break; fi
+    if dump_ui && grep -qi "Do you want to install\|>Install<\|install other apps\|Open Settings" /tmp/uiu.xml; then break; fi
     sleep 5
   done
   shot 13-update-install-prompt.png
-  tap_text "Open Settings"
+  tap_text "Open Settings" || true
   sleep 3
   shot 14-update-unknown-sources.png
 fi
