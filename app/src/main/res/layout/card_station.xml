@@ -6,14 +6,16 @@
     android:id="@+id/station_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="8dp"
-    android:layout_marginTop="16dp"
-    android:layout_marginEnd="8dp"
-    android:layout_marginBottom="0dp"
-    android:background="@color/list_card_background">
+    android:layout_marginStart="12dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/shape_card_background"
+    android:padding="12dp">
 
     <View
         android:id="@+id/divider"
+        android:visibility="gone"
         android:layout_width="0dp"
         android:layout_height="1dp"
         android:layout_marginStart="16dp"
@@ -86,7 +88,8 @@
         android:paddingEnd="8dp"
         android:paddingBottom="8dp"
         android:singleLine="true"
-        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        android:textColor="@color/text_default"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="@+id/station_icon"
         app:layout_constraintEnd_toStartOf="@+id/playback_button"
