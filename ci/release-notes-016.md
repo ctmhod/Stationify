@@ -5,9 +5,9 @@
 
 ### Tested
 - Release build compiles and signs cleanly (arm64).
-- Emulator QA (Android 12): install, launch, search, playback start, force-stop and relaunch (station list survives, playback resumes), Arabic-locale persistence, update flow dialogs.
+- Emulator QA (Android 12): install, launch, search, playback start, force-stop and relaunch (station list survives), Arabic-locale persistence, update flow dialogs.
 
 ### Not tested
-- Audible playback (CI emulator has no audio output), the final install tap, and physical devices. Please report any issue on the Issues page.
+- Resume-on-start itself (CI has no audio, so playback cannot be confirmed), Audible playback (CI emulator has no audio output), the final install tap, and physical devices. Please report any issue on the Issues page.
 
 Android 10 or later. English only.
