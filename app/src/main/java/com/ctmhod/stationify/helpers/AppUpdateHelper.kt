@@ -51,13 +51,20 @@ object AppUpdateHelper {
             val json = JSONObject(body)
             val tag: String = json.optString("tag_name").removePrefix("v")
             val assets = json.optJSONArray("assets") ?: return null
+            var best: ReleaseInfo? = null
+            var bestRank = Int.MAX_VALUE
             for (i in 0 until assets.length()) {
                 val asset = assets.getJSONObject(i)
                 val name = asset.optString("name")
-                if (name.contains("arm64") && name.endsWith(".apk")) {
-                    return ReleaseInfo(tag, asset.getString("browser_download_url"), name)
+                if (!name.endsWith(".apk")) continue
+                // One APK per release is enough; older releases had per-ABI names, prefer arm64 then universal
+                val rank = if (name.contains("arm64")) 0 else if (name.contains("universal")) 1 else 2
+                if (rank < bestRank) {
+                    bestRank = rank
+                    best = ReleaseInfo(tag, asset.getString("browser_download_url"), name)
                 }
             }
+            if (best != null) return best
             null
         } catch (e: Exception) {
             null
