@@ -16,14 +16,21 @@ tap_text() {
   dump_ui || echo "WARN: uiautomator dump failed"
   coords=$(python3 - "$1" <<'PYEOF'
 import re, sys, os
-label = sys.argv[1]
+label = sys.argv[1].lower()
 if not os.path.exists('/tmp/uiu.xml'):
     raise SystemExit
 xml = open('/tmp/uiu.xml', encoding='utf-8', errors='ignore').read()
-pat = r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
-for m in re.finditer(pat, xml):
-    if label.lower() in m.group(1).lower():
-        print((int(m.group(2))+int(m.group(4)))//2, (int(m.group(3))+int(m.group(5)))//2)
+for tag in re.findall(r'<node[^>]*>', xml):
+    bm = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not bm:
+        continue
+    texts = []
+    for attr in ('text', 'content-desc', 'resource-id'):
+        am = re.search(attr + r'="([^"]*)"', tag)
+        if am:
+            texts.append(am.group(1))
+    if any(label in t.lower() for t in texts):
+        print((int(bm.group(1))+int(bm.group(3)))//2, (int(bm.group(2))+int(bm.group(4)))//2)
         break
 PYEOF
 )
