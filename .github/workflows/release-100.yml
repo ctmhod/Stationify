@@ -1,4 +1,4 @@
-name: Release v0.1.10
+name: Release v0.1.11
 
 on:
   workflow_dispatch:
@@ -34,13 +34,14 @@ jobs:
         run: |
           ls -la app/build/outputs/apk/release/
           mkdir -p out
-          for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
-            cp app/build/outputs/apk/release/app-$abi-release.apk out/Stationify-v0.1.10-$abi.apk
+          cp app/build/outputs/apk/release/app-universal-release.apk out/Stationify-v0.1.11-all-universal.apk
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            cp app/build/outputs/apk/release/app-$abi-release.apk out/Stationify-v0.1.11-$abi.apk
           done
           ls -la out
 
       - name: Upload signed APKs
         uses: actions/upload-artifact@v4
         with:
-          name: stationify-v0110-apks
+          name: stationify-v0111-apks
           path: out/*.apk
