@@ -30,13 +30,17 @@ jobs:
           STATIONIFY_KEY_PASSWORD: ${{ secrets.STATIONIFY_KEY_PASSWORD }}
         run: bash ./gradlew assembleRelease
 
-      - name: Verify APK
+      - name: Collect all-architecture APKs
         run: |
           ls -la app/build/outputs/apk/release/
-          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk Stationify-v0.1.6-arm64.apk
+          mkdir -p out
+          for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
+            cp app/build/outputs/apk/release/app-$abi-release.apk out/Stationify-v0.1.6-$abi.apk
+          done
+          ls -la out
 
-      - name: Upload signed APK
+      - name: Upload signed APKs
         uses: actions/upload-artifact@v4
         with:
-          name: stationify-v016-apk
-          path: Stationify-v0.1.6-arm64.apk
+          name: stationify-v016-apks
+          path: out/*.apk
