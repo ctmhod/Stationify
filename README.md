@@ -25,11 +25,15 @@ Stationify is a simple internet radio app for Android. Type what you want to hea
 <p align="center">Your stations are kept, even after closing the app</p>
 <p align="center"><img src="docs/screenshots/04-after-restart.png" width="260" alt="The station list restored after the app was closed and reopened"></p>
 
+<p align="center"><img src="docs/screenshots/04b-card-tapped.png" width="260" alt="Tapping a station card starts playback; the player bar shows stop"></p>
+
 <p align="center">Works in landscape too</p>
 <p align="center"><img src="docs/screenshots/05-rotated.png" width="260" alt="Stationify in landscape orientation"></p>
 
 <p align="center">Settings</p>
 <p align="center"><img src="docs/screenshots/08-settings.png" width="260" alt="Settings screen"></p>
+
+<p align="center"><img src="docs/screenshots/08b-settings-bottom.png" width="260" alt="Lower part of the Settings screen"></p>
 
 <p align="center">Check for updates right from the app</p>
 <p align="center"><img src="docs/screenshots/10-settings-about.png" width="260" alt="Settings screen with the About section and the update check"></p>
