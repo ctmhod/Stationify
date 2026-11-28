@@ -1,7 +1,7 @@
 ## Stationify v0.1.8
 
 ### What's new
-- App icon rebuilt from the full glossy S tile artwork, glass tile included, sized to fit the launcher (the glass tile look of v0.1.3 and v0.1.4, with the larger S).
+- Cleaner app icon: the big glossy S on a plain dark tile, no glass frame or rim anywhere (launcher icon, in-app icon and store image all match).
 
 ### Tested
 - Release build compiles and signs cleanly. Emulator QA (Android 12): install, launch, launcher icon, search, playback start, tapping a station card, force-stop and relaunch, Arabic-locale persistence, settings screens, update flow dialogs.
