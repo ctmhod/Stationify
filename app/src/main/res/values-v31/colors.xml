@@ -6,7 +6,7 @@
     <!-- app colors -->
     <color name="app_window_background">#fffafafa</color> <!-- android:colorBackground / colorSurface -->
     <color name="status_bar_background">#fffafafa</color> <!-- colorSurfaceVariant -->
-    <color name="dialog_background">#ffe7e0ec</color> <!-- android:colorBackground / colorSurface -->
+    <color name="dialog_background">#fffafafa</color> <!-- android:colorBackground / colorSurface -->
 <!--    <color name="dialog_background">#ffe7e0ec</color> &lt;!&ndash; colorSurfaceVariant &ndash;&gt;-->
     <color name="app_onboarding_icons">#ff111114</color> <!-- colorOnBackground / colorOnSurface-->
     <color name="toolbar_background">#fffafafa</color> <!-- colorSurfaceVariant -->
