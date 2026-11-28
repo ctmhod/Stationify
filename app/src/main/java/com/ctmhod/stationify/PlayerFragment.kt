@@ -333,8 +333,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
                 currentParent?.removeView(searchBoxCard)
                 val layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 layoutParams.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                layoutParams.marginStart = (24 * density).toInt()
-                layoutParams.marginEnd = (76 * density).toInt()
+                layoutParams.leftMargin = (24 * density).toInt()
+                layoutParams.rightMargin = (76 * density).toInt()
                 layoutParams.topMargin = (16 * density).toInt()
                 playerContentFrame.addView(searchBoxCard, layoutParams)
             }
