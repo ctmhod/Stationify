@@ -7,7 +7,7 @@
             android:shape="rectangle">
 
             <solid android:color="@color/player_sheet_background" />
-            <corners android:topLeftRadius="28dp" android:topRightRadius="28dp" />
+            <corners android:topLeftRadius="32dp" android:topRightRadius="32dp" />
 <!--            <stroke android:width="1dp" android:color="@color/player_sheet_background_border"/>-->
 
         </shape>

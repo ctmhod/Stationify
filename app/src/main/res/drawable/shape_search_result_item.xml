@@ -3,5 +3,5 @@
     android:shape="rectangle">
 
     <solid android:color="@color/search_result_background" />
-    <corners android:radius="12dp" />
+    <corners android:radius="16dp" />
 </shape>

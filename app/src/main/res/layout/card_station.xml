@@ -11,7 +11,7 @@
     android:layout_marginEnd="12dp"
     android:layout_marginBottom="6dp"
     android:background="@drawable/shape_card_background"
-    android:padding="12dp">
+    android:padding="16dp">
 
     <View
         android:id="@+id/divider"
@@ -26,8 +26,8 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/station_icon"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:background="@null"
         android:contentDescription="@string/descr_card_station_image"
         app:layout_constraintStart_toStartOf="parent"
@@ -42,7 +42,7 @@
         android:background="@color/default_neutral_85percent"
         android:contentDescription="@string/descr_card_station_image_change"
         android:cropToPadding="false"
-        app:contentPadding="18dp"
+        app:contentPadding="16dp"
         app:layout_constraintBottom_toBottomOf="@+id/station_icon"
         app:layout_constraintEnd_toEndOf="@+id/station_icon"
         app:layout_constraintStart_toStartOf="@+id/station_icon"
@@ -90,6 +90,7 @@
         android:singleLine="true"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
         android:textColor="@color/text_default"
+        android:textStyle="bold"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="@+id/station_icon"
         app:layout_constraintEnd_toStartOf="@+id/playback_button"
@@ -101,15 +102,13 @@
         android:id="@+id/playback_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:backgroundTint="@color/default_transparent"
+        android:background="@drawable/shape_circle_tonal"
+        app:tint="@color/icon_default"
         android:clickable="true"
         android:contentDescription="@string/descr_card_small_play_button"
         android:focusable="true"
-        android:paddingStart="8dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="8dp"
+        android:padding="6dp"
+        android:layout_marginEnd="4dp"
         app:layout_constraintBottom_toBottomOf="@+id/station_name"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/station_name"
