@@ -15,17 +15,6 @@
         android:visibility="gone"
         style="?android:attr/progressBarStyleHorizontal" />
 
-    <!-- STATION SEARCH BOX -->
-    <androidx.appcompat.widget.SearchView
-        android:id="@+id/station_search_box_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="8dp"
-        app:iconifiedByDefault="false"
-        app:queryHint="@string/dialog_find_station_hint" />
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -63,6 +52,7 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:background="@color/app_window_background"
+            android:paddingTop="84dp"
             android:visibility="gone">
 
             <ProgressBar
@@ -95,6 +85,29 @@
                 android:paddingTop="8dp" />
 
         </LinearLayout>
+
+        <!-- STATION SEARCH BOX (centered until a search starts or stations exist) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/search_box_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="24dp"
+            app:cardBackgroundColor="@color/list_card_background"
+            app:cardCornerRadius="28dp"
+            app:cardElevation="6dp">
+
+            <androidx.appcompat.widget.SearchView
+                android:id="@+id/station_search_box_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                app:iconifiedByDefault="false"
+                app:queryHint="@string/dialog_find_station_hint" />
+
+        </com.google.android.material.card.MaterialCardView>
 
     </FrameLayout>
 

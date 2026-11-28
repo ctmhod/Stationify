@@ -34,13 +34,16 @@ import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.view.inputmethod.InputMethodManager
 import android.widget.ProgressBar
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textview.MaterialTextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -103,7 +106,9 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private var playerState: PlayerState = PlayerState()
     private var listLayoutState: Parcelable? = null
     private var tempStationUuid: String = String()
+    private lateinit var searchBoxCard: MaterialCardView
     private lateinit var searchBoxView: SearchView
+    private var searchActive: Boolean = false
     private lateinit var searchResultsContainer: View
     private lateinit var searchProgress: ProgressBar
     private lateinit var searchNoResults: MaterialTextView
@@ -277,6 +282,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
     /* Sets up the always-visible station search box and its result list */
     private fun setupSearchViews(rootView: View) {
+        searchBoxCard = rootView.findViewById(R.id.search_box_card)
         searchBoxView = rootView.findViewById(R.id.station_search_box_view)
         searchResultsContainer = rootView.findViewById(R.id.search_results_container)
         searchProgress = rootView.findViewById(R.id.search_request_progress_indicator)
@@ -302,6 +308,20 @@ class PlayerFragment: Fragment(), CoroutineScope,
                 return true
             }
         })
+        updateSearchBoxPosition()
+    }
+
+
+    /* Keeps the search box centered on an empty collection, pinned to the top while searching */
+    private fun updateSearchBoxPosition() {
+        if (!this@PlayerFragment::searchBoxCard.isInitialized) return
+        val atTop: Boolean = searchActive || collection.stations.isNotEmpty()
+        val layoutParams: FrameLayout.LayoutParams = searchBoxCard.layoutParams as FrameLayout.LayoutParams
+        val newGravity: Int = if (atTop) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.CENTER
+        if (layoutParams.gravity != newGravity) {
+            layoutParams.gravity = newGravity
+            searchBoxCard.layoutParams = layoutParams
+        }
     }
 
 
@@ -309,9 +329,13 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private fun runStationSearch(query: String?) {
         val searchString: String = query?.trim() ?: String()
         if (searchString.length < 2) {
+            searchActive = false
             searchResultsContainer.isGone = true
+            updateSearchBoxPosition()
             return
         }
+        searchActive = true
+        updateSearchBoxPosition()
         searchResultsContainer.isGone = false
         searchProgress.isGone = false
         searchNoResults.isGone = true
@@ -333,9 +357,11 @@ class PlayerFragment: Fragment(), CoroutineScope,
         // hide keyboard and search results
         val imm: InputMethodManager = (activity as Context).getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(searchBoxView.windowToken, 0)
+        searchActive = false
         searchResultsContainer.isGone = true
         searchBoxView.setQuery(String(), false)
         searchBoxView.clearFocus()
+        updateSearchBoxPosition()
         // add station to collection and play it
         val newStation: Station = radioBrowserResult.toStation()
         if (newStation.radioBrowserStationUuid.isNotEmpty()) {
@@ -597,6 +623,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
             playerState = PreferencesHelper.loadPlayerState()
             // toggle onboarding layout
             onboarding = layout.toggleOnboarding(activity as Context, collection.stations.size)
+            updateSearchBoxPosition()
             // get station
             station = CollectionHelper.getStation(collection, playerState.stationUuid)
             // update player views

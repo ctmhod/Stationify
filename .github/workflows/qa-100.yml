@@ -1,4 +1,4 @@
-name: QA v0.1.0 emulator
+name: QA emulator
 
 on:
   workflow_dispatch:
