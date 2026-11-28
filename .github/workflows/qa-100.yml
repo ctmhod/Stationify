@@ -65,6 +65,12 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash ci/qa-emulator.sh
 
+      - name: Run Arabic-locale persistence QA
+        timeout-minutes: 10
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          bash ci/qa-locale.sh
+
       - name: Run update-flow QA (latest version)
         timeout-minutes: 6
         run: |

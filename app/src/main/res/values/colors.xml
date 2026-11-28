@@ -51,4 +51,6 @@
     <color name="default_transparent">#00ffffff</color>
 
     <color name="accent_violet">#6750a4</color> <!-- M3 primary accent -->
+    <color name="station_placeholder_bg">#ffe9e2f8</color> <!-- violet tonal container -->
+    <color name="station_placeholder_fg">#ff6750a4</color> <!-- violet glyph -->
 </resources>

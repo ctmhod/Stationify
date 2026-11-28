@@ -25,6 +25,10 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonDeserializer
+import com.google.gson.JsonElement
+import com.google.gson.JsonPrimitive
+import com.google.gson.JsonSerializer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Dispatchers.IO
@@ -36,6 +40,7 @@ import com.ctmhod.stationify.core.Station
 import java.io.*
 import java.net.URL
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -197,6 +202,16 @@ object FileHelper {
                 e.printStackTrace()
             }
             if (json.isNotBlank()) {
+                // keep a backup copy of the previous collection file
+                try {
+                    val folder: File? = context.getExternalFilesDir(Keys.FOLDER_COLLECTION)
+                    val currentFile = File(folder, Keys.COLLECTION_FILE)
+                    if (currentFile.exists() && currentFile.length() > 0) {
+                        currentFile.copyTo(File(folder, "${Keys.COLLECTION_FILE}.bak"), overwrite = true)
+                    }
+                } catch (e: Exception) {
+                    LogHelper.w(TAG, "Could not create collection backup.")
+                }
                 // write text file
                 writeTextFile(context, json, Keys.FOLDER_COLLECTION, Keys.COLLECTION_FILE)
                 // save modification date and collection size
@@ -261,6 +276,13 @@ object FileHelper {
             } catch (e: Exception) {
                 LogHelper.e(TAG, "Error Reading collection.\nContent: $json")
                 e.printStackTrace()
+                // keep the unreadable file for later recovery instead of losing the stations
+                try {
+                    val folder: File? = context.getExternalFilesDir(Keys.FOLDER_COLLECTION)
+                    File(folder, Keys.COLLECTION_FILE).copyTo(File(folder, "${Keys.COLLECTION_FILE}.broken"), overwrite = true)
+                } catch (backupError: Exception) {
+                    // ignore - best effort only
+                }
             }
         }
         return collection
@@ -368,9 +390,36 @@ object FileHelper {
     /*  Creates a Gson object */
     private fun getCustomGson(): Gson {
         val gsonBuilder = GsonBuilder()
-        gsonBuilder.setDateFormat("M/d/yy hh:mm a")
+        // dates are stored as epoch milliseconds - independent of the device locale
+        gsonBuilder.registerTypeAdapter(Date::class.java, JsonSerializer<Date> { date, _, _ ->
+            JsonPrimitive(date.time)
+        })
+        gsonBuilder.registerTypeAdapter(Date::class.java, JsonDeserializer<Date> { json, _, _ ->
+            parseDate(json)
+        })
         gsonBuilder.excludeFieldsWithoutExposeAnnotation()
         return gsonBuilder.create()
+    }
+
+
+    /* Parses a date written as epoch millis or in the legacy locale-dependent format ("M/d/yy hh:mm a") */
+    private fun parseDate(json: JsonElement): Date {
+        val primitive: JsonPrimitive = json.asJsonPrimitive
+        if (primitive.isNumber) {
+            return Date(primitive.asLong)
+        }
+        val text: String = primitive.asString
+        text.toLongOrNull()?.let { return Date(it) }
+        // legacy format - try US first (old files), then the device locale (e.g. Arabic)
+        for (locale in listOf(Locale.US, Locale.getDefault())) {
+            try {
+                val parsed: Date? = SimpleDateFormat("M/d/yy hh:mm a", locale).parse(text)
+                if (parsed != null) return parsed
+            } catch (e: Exception) {
+                // try the next locale
+            }
+        }
+        return Date(0L)
     }
 
 

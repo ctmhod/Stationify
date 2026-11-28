@@ -11,14 +11,16 @@ tap_text() {
 import re, sys
 label = sys.argv[1]
 xml = open('/tmp/uiu.xml', encoding='utf-8', errors='ignore').read()
-for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+pat = r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
+for m in re.finditer(pat, xml):
     if label.lower() in m.group(1).lower():
         print((int(m.group(2))+int(m.group(4)))//2, (int(m.group(3))+int(m.group(5)))//2)
         break
 PYEOF
 )
   echo "tap '$1' at $coords"
-  [ -n "$coords" ] && adb shell input tap $coords
+  if [ -n "$coords" ]; then adb shell input tap $coords; else echo "WARN: '$1' not found"; fi
+  return 0
 }
 
 adb shell am force-stop com.ctmhod.stationify
