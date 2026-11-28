@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Update-flow QA. Phase 1 runs on the installed current build ("latest version" case).
+# Phase 2 runs after reinstalling a 0.0.1 build ("update available" case).
+set -e
+mkdir -p shots
+shot() { adb shell screencap -p /sdcard/shot.png && adb pull /sdcard/shot.png "shots/$1" >/dev/null; echo "saved shots/$1"; }
+tap_text() {
+  adb shell uiautomator dump /sdcard/uiu.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/uiu.xml /tmp/uiu.xml >/dev/null 2>&1 || true
+  coords=$(python3 - "$1" <<'PYEOF'
+import re, sys
+label = sys.argv[1]
+xml = open('/tmp/uiu.xml', encoding='utf-8', errors='ignore').read()
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+    if label.lower() in m.group(1).lower():
+        print((int(m.group(2))+int(m.group(4)))//2, (int(m.group(3))+int(m.group(5)))//2)
+        break
+PYEOF
+)
+  echo "tap '$1' at $coords"
+  [ -n "$coords" ] && adb shell input tap $coords
+}
+
+adb shell am force-stop com.ctmhod.stationify
+adb shell monkey -p com.ctmhod.stationify -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 8
+tap_text "Settings"
+sleep 4
+shot 10-settings.png
+tap_text "Check for updates"
+sleep 10
+shot "11-$1.png"
+if [ "$1" = "update-available" ]; then
+  tap_text "Download"
+  sleep 6
+  shot 12-update-progress.png
+  for i in $(seq 1 20); do
+    adb shell uiautomator dump /sdcard/uiu.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/uiu.xml /tmp/uiu.xml >/dev/null 2>&1 || true
+    if grep -qi "Do you want to install\|>Install<\|install other apps\|Open Settings" /tmp/uiu.xml; then break; fi
+    sleep 5
+  done
+  shot 13-update-install-prompt.png
+  tap_text "Open Settings"
+  sleep 3
+  shot 14-update-unknown-sources.png
+fi

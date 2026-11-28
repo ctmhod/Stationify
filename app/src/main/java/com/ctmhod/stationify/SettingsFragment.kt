@@ -46,6 +46,9 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
     /* Define log tag */
     private val TAG: String = LogHelper.makeLogTag(SettingsFragment::class.java)
 
+    /* Handles the in-app update flow */
+    private lateinit var appUpdateFlow: AppUpdateFlow
+
 
     /* Overrides onViewCreated from PreferenceFragmentCompat */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -56,6 +59,15 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         (activity as AppCompatActivity).supportActionBar?.show()
         (activity as AppCompatActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
         (activity as AppCompatActivity).supportActionBar?.title = getString(R.string.fragment_settings_title)
+        appUpdateFlow = AppUpdateFlow(activity as AppCompatActivity)
+    }
+
+
+    /* Overrides onResume from Fragment */
+    override fun onResume() {
+        super.onResume()
+        // continue a pending update install after the user allowed app installs
+        if (this@SettingsFragment::appUpdateFlow.isInitialized) appUpdateFlow.onResume()
     }
 
 
@@ -189,6 +201,17 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         }
 
 
+        // set up "Check for updates" preference
+        val preferenceCheckUpdates: Preference = Preference(context)
+        preferenceCheckUpdates.title = getString(R.string.pref_check_updates_title)
+        preferenceCheckUpdates.setIcon(R.drawable.ic_cloud_download_36dp)
+        preferenceCheckUpdates.summary = getString(R.string.pref_check_updates_summary)
+        preferenceCheckUpdates.setOnPreferenceClickListener {
+            appUpdateFlow.check()
+            return@setOnPreferenceClickListener true
+        }
+
+
         // set up "Report Issue" preference
         val preferenceReportIssue: Preference = Preference(context)
         preferenceReportIssue.title = getString(R.string.pref_report_issue_title)
@@ -241,6 +264,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         val preferenceCategoryAbout: PreferenceCategory = PreferenceCategory(context)
         preferenceCategoryAbout.title = getString(R.string.pref_about_title)
         preferenceCategoryAbout.contains(preferenceAppVersion)
+        preferenceCategoryAbout.contains(preferenceCheckUpdates)
         preferenceCategoryAbout.contains(preferenceReportIssue)
         preferenceCategoryAbout.contains(preferenceContact)
 
@@ -260,6 +284,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
 
         screen.addPreference(preferenceCategoryAbout)
         screen.addPreference(preferenceAppVersion)
+        screen.addPreference(preferenceCheckUpdates)
         screen.addPreference(preferenceReportIssue)
         screen.addPreference(preferenceContact)
         preferenceScreen = screen

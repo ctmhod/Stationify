@@ -227,4 +227,22 @@
     <string name="pref_restore_title">Restore Stations</string>
     <string name="pref_restore_summary">Restore collection of radio stations from backup. Existing stations will be replaced.</string>
     <string name="toastmessage_collection_backup">Backing up radio stations to:</string>
+    <string name="pref_check_updates_title">Check for updates</string>
+    <string name="pref_check_updates_summary">Download the latest version</string>
+    <string name="dialog_update_checking_title">Check for updates</string>
+    <string name="dialog_update_checking_message">Checking for updates...</string>
+    <string name="dialog_update_latest_title">You are on the latest version</string>
+    <string name="dialog_update_latest_message">Stationify %1$s is the newest version.</string>
+    <string name="dialog_update_available_title">Update available</string>
+    <string name="dialog_update_available_message">Version %1$s is available. You have %2$s.\n\nDownload and install it now?</string>
+    <string name="dialog_update_download">Download</string>
+    <string name="dialog_update_cancel">Cancel</string>
+    <string name="dialog_update_ok">OK</string>
+    <string name="dialog_update_downloading">Downloading update...</string>
+    <string name="dialog_update_ready">The update is ready. Tap Install on the next screen.</string>
+    <string name="dialog_update_error_title">Update check failed</string>
+    <string name="dialog_update_error_message">Could not check for updates. Please check your internet connection and try again.</string>
+    <string name="dialog_update_install_permission_title">Allow installation</string>
+    <string name="dialog_update_install_permission_message">To install the update, allow Stationify to install other apps. Open Settings?</string>
+    <string name="dialog_update_open_settings">Open Settings</string>
 </resources>

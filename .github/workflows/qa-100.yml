@@ -65,6 +65,24 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           bash ci/qa-emulator.sh
 
+      - name: Run update-flow QA (latest version)
+        timeout-minutes: 6
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          bash ci/qa-update-flow.sh latest-version
+
+      - name: Build 0.0.1 QA APK
+        run: |
+          sed -i "s/versionName '[0-9.]*'/versionName '0.0.1'/" app/build.gradle
+          bash ./gradlew assembleDebug
+
+      - name: Run update-flow QA (update available)
+        timeout-minutes: 8
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          bash ci/qa-update-flow.sh update-available
+
       - name: Stop emulator
         if: always()
         run: $ANDROID_HOME/platform-tools/adb -s emulator-5554 emu kill || true
