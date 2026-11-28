@@ -33,8 +33,8 @@
     <color name="player_play_pause_icon">#ffffffff</color> <!-- colorOnPrimary (light theme) -->
     <color name="player_button_background">#ff6750a4</color> <!-- colorPrimary (light theme) -->
     <color name="player_button_buffering">#ffd0bcff</color> <!-- colorPrimaryInverse (light theme) -->
-    <color name="player_sheet_background">#ff313033</color> <!-- colorSurfaceInverse (light theme) -->
-    <color name="player_sheet_text_main">#fff4eff4</color> <!-- colorOnSurfaceInverse (light theme) -->
-    <color name="player_sheet_text_details">#fff4eff4</color> <!-- colorOnSurfaceInverse (light theme) -->
-    <color name="player_sheet_icon">#fff4eff4</color> <!-- colorOnSurfaceInverse (light theme) -->
+    <color name="player_sheet_background">#ff111114</color> <!-- colorSurfaceInverse (light theme) -->
+    <color name="player_sheet_text_main">#fffafafa</color> <!-- colorOnSurfaceInverse (light theme) -->
+    <color name="player_sheet_text_details">#fffafafa</color> <!-- colorOnSurfaceInverse (light theme) -->
+    <color name="player_sheet_icon">#fffafafa</color> <!-- colorOnSurfaceInverse (light theme) -->
 </resources>
