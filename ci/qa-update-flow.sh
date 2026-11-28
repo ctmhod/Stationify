@@ -23,7 +23,17 @@ PYEOF
   return 0
 }
 
-adb shell am force-stop com.ctmhod.stationify
+# settle after a possible reboot, then retry the first service call until the activity manager answers
+adb wait-for-device
+for i in $(seq 1 60); do
+  if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
+  sleep 5
+done
+sleep 10
+for i in $(seq 1 12); do
+  if adb shell am force-stop com.ctmhod.stationify; then break; fi
+  sleep 5
+done
 adb shell monkey -p com.ctmhod.stationify -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 8
 tap_text "Settings"
