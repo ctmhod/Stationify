@@ -6,6 +6,14 @@
 
         <!-- colorPrimary is used in dialog buttons for example -->
         <item name="colorPrimary">@color/accent_violet</item>
+        <item name="colorPrimaryContainer">#FFE3E3E6</item>
+        <item name="colorSecondaryContainer">#FFE3E3E6</item>
+        <item name="colorTertiaryContainer">#FFE3E3E6</item>
+        <item name="colorSurfaceVariant">#FFE3E3E6</item>
+        <item name="colorOnPrimaryContainer">#FF111114</item>
+        <item name="colorOnSecondaryContainer">#FF111114</item>
+        <item name="colorSecondary">#FF111114</item>
+        <item name="colorTertiary">#FF111114</item>
 
         <!-- Do not use primary colored elevation overlays to present a visual hierarchy - TOO COLORFUL  -->
         <item name="elevationOverlayEnabled">false</item>
