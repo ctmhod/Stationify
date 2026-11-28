@@ -135,7 +135,7 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
                     // hide edit views
                     else -> {
                         stationViewHolder.stationNameView.isVisible = true
-                        stationViewHolder.playButtonView.isVisible = true
+                        stationViewHolder.playButtonView.isGone = true
                         stationViewHolder.stationStarredView.isVisible = station.starred
                         stationViewHolder.editViews.isGone = true
                         stationViewHolder.stationUriEditView.isGone = true
@@ -261,6 +261,13 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
         }
         stationViewHolder.playButtonView.setOnClickListener {
             collectionAdapterListener.onPlayButtonTapped(station.uuid, playbackState)
+        }
+        // tapping the card itself starts (or stops) the station - the round play button on the card is hidden
+        stationViewHolder.stationCardView.setOnClickListener {
+            val position: Int = stationViewHolder.bindingAdapterPosition
+            if (position != RecyclerView.NO_POSITION && position != expandedStationPosition) {
+                collectionAdapterListener.onPlayButtonTapped(station.uuid, station.playbackState)
+            }
         }
         stationViewHolder.stationCardView.setOnLongClickListener {
             if (editStationsEnabled) {
