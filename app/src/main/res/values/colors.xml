@@ -58,4 +58,10 @@
     <color name="switch_track_on">#ff111113</color>
     <color name="switch_thumb_off">#ff8e8e96</color>
     <color name="switch_track_off">#ffe2e2e6</color>
+
+    <!-- onboarding (empty home) -->
+    <color name="onboarding_wave_dark">#ff26262c</color>
+    <color name="onboarding_wave_mid">#ff4f5058</color>
+    <color name="onboarding_wave_light">#ff7a7a82</color>
+    <color name="onboarding_wave_reflection">#ffd8d8dd</color>
 </resources>

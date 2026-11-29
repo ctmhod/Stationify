@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp"
+    android:height="190dp"
+    android:viewportWidth="560"
+    android:viewportHeight="380">
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M4,245L4,271a11,11 0 0,0 22,0L35,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M56,245L56,294.5a15.5,15.5 0 0,0 31,0L87,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M108,245L108,330.5a15.5,15.5 0 0,0 31,0L139,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M160,245L160,302.5a15.5,15.5 0 0,0 31,0L191,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M212,245L212,361.5a15.5,15.5 0 0,0 31,0L243,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M264,245L264,320.5a15.5,15.5 0 0,0 31,0L295,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M316,245L316,284.5a15.5,15.5 0 0,0 31,0L347,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M368,245L368,338.5a15.5,15.5 0 0,0 31,0L399,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M420,245L420,276.5a15.5,15.5 0 0,0 31,0L451,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M472,245L472,307.5a15.5,15.5 0 0,0 31,0L503,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M524,245L524,289.5a15.5,15.5 0 0,0 31,0L555,245z" />
+    <path android:fillColor="@color/onboarding_wave_dark" android:pathData="M4,225.5a15.5,15.5 0 0,1 31,0v19a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_mid" android:pathData="M56,165.5a15.5,15.5 0 0,1 31,0v79a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_light" android:pathData="M108,85.5a15.5,15.5 0 0,1 31,0v159a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_dark" android:pathData="M160,145.5a15.5,15.5 0 0,1 31,0v99a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_mid" android:pathData="M212,15.5a15.5,15.5 0 0,1 31,0v229a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_light" android:pathData="M264,105.5a15.5,15.5 0 0,1 31,0v139a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_dark" android:pathData="M316,185.5a15.5,15.5 0 0,1 31,0v59a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_mid" android:pathData="M368,65.5a15.5,15.5 0 0,1 31,0v179a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_light" android:pathData="M420,205.5a15.5,15.5 0 0,1 31,0v39a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_dark" android:pathData="M472,135.5a15.5,15.5 0 0,1 31,0v109a15.5,15.5 0 0,1 -31,0z" />
+    <path android:fillColor="@color/onboarding_wave_mid" android:pathData="M524,175.5a15.5,15.5 0 0,1 31,0v69a15.5,15.5 0 0,1 -31,0z" />
+</vector>

@@ -124,6 +124,13 @@
     <!-- Onboarding -->
     <string name="onboarding_app_description">Radio App</string>
     <string name="onboarding_app_get_started">Search for a radio station to get started</string>
+    <string name="onboarding_nothing_playing">Nothing playing yet</string>
+    <string name="onboarding_step_1_title">Search</string>
+    <string name="onboarding_step_1_text">Type a name or paste a stream address</string>
+    <string name="onboarding_step_2_title">Pick</string>
+    <string name="onboarding_step_2_text">Choose a station from the results</string>
+    <string name="onboarding_step_3_title">Listen</string>
+    <string name="onboarding_step_3_text">It lands right here on your home</string>
     <string name="onboarding_app_import_running">Importing your stations…</string>
     <string name="player_sheet_p_no_data" translatable="false">-</string>
     <!-- Sample Text -->
