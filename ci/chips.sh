@@ -68,6 +68,6 @@ adb shell pm clear com.ctmhod.stationify; relaunch; shot start-offline; tap sugg
 adb shell svc wifi enable; adb shell svc data enable
 sleep 5; adb shell cmd uimode night no; sleep 3; relaunch; sleep 3
 tap settings_button 4; shot settings-top
-taps "Contact developer" 2; shot settings-about
+scrolldown; scrolldown; scrolldown; scrolldown; shot settings-about
 back; back
 echo CHIPS DONE
