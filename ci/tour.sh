@@ -93,12 +93,11 @@ echo "KA before: $(adb shell dumpsys media_session | grep -m3 -E 'state=Playback
 adb shell svc wifi disable; adb shell svc data disable; sleep 25
 echo "KA offline: $(adb shell dumpsys media_session | grep -m3 -E 'state=PlaybackState' | head -2)"
 shot keepalive-offline
-adb shell svc wifi enable; adb shell svc data enable; sleep 40
+adb shell svc wifi enable; adb shell svc data enable; sleep 60
 echo "KA after reconnect: $(adb shell dumpsys media_session | grep -m3 -E 'state=PlaybackState' | head -2)"
 adb logcat -d | grep -i "Stream stalled" | tail -3
 shot keepalive-recovered
 # ---------- station list and editing ----------
-back; sleep 2
 shot station-list
 tap settings_button 3
 taps "Edit Stations" 2; shot settings-edit-stations-on

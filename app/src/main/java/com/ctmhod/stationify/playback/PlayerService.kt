@@ -618,8 +618,12 @@ class PlayerService(): MediaBrowserServiceCompat() {
                 // active playback
                 handlePlaybackChange(PlaybackStateCompat.STATE_PLAYING)
             } else {
-                // playback stopped by user
-                handlePlaybackChange(PlaybackStateCompat.STATE_STOPPED)
+                // not playing: still buffering after a reconnect, or stopped by user
+                if (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) {
+                    handlePlaybackChange(PlaybackStateCompat.STATE_BUFFERING)
+                } else {
+                    handlePlaybackChange(PlaybackStateCompat.STATE_STOPPED)
+                }
             }
         }
 
