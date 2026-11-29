@@ -23,8 +23,8 @@
     <!-- list -->
     <color name="list_card_background">#ffffffff</color> <!-- android:colorBackground / colorSurface -->
     <color name="list_card_cover_background">#ffe9e9ed</color> <!-- colorSurfaceVariant -->
-    <color name="list_card_delete_background">#ffb3261e</color> <!-- colorError -->
-    <color name="list_card_delete_icon">#ffffffff</color> <!-- colorOnError (white) -->
+    <color name="list_card_delete_background">#fff9dedc</color> <!-- soft red container -->
+    <color name="list_card_delete_icon">#ffb3261e</color> <!-- colorError -->
     <color name="list_card_mark_starred_background">#ff0e0e10</color> <!-- colorPrimary -->
     <color name="list_card_mark_starred_star">#ffffffff</color> <!-- colorOnPrimary -->
     <color name="search_result_background">#ffffffff</color> <!-- android:colorBackground / colorSurface -->
