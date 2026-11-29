@@ -49,6 +49,8 @@ relaunch
 adb logcat -d -b crash | head -40 > tour/crash.txt; cat tour/crash.txt
 shot start-light
 tap suggestion_chip_quran 8; shot after-chip-quran
+tap station_name 6; shot after-pick-station
+tap "Allow" 8; shot after-station-playing
 adb shell input keyevent 4; sleep 2; shot after-back
 relaunch
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
