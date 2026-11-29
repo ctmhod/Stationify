@@ -310,6 +310,13 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
         radioBrowserSearch = RadioBrowserSearch(this as RadioBrowserSearch.RadioBrowserSearchListener)
 
+        // quick suggestion chips on the start screen: tap one to search for it
+        val suggestionChips = rootView.findViewById<com.google.android.material.chip.ChipGroup>(R.id.suggestion_chips)
+        for (i in 0 until suggestionChips.childCount) {
+            val chip = suggestionChips.getChildAt(i) as com.google.android.material.chip.Chip
+            chip.setOnClickListener { searchBoxView.setQuery(chip.text.toString(), true) }
+        }
+
         searchBoxView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 runStationSearch(query)

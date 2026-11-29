@@ -104,6 +104,145 @@
         app:layout_constraintTop_toBottomOf="@+id/progress_indicator" />
 
 
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/suggestions_headline"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="40dp"
+        android:layout_marginEnd="24dp"
+        android:text="@string/onboarding_suggestions_headline"
+        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+        android:textStyle="bold"
+        android:textColor="@color/text_default"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/import_running_text" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/suggestion_chips"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="24dp"
+        app:chipSpacingHorizontal="10dp"
+        app:chipSpacingVertical="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/suggestions_headline">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_quran"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Quran"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_news"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="News"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_talk"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Talk"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_sports"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Sports"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_classical"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Classical"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_kids"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Kids"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_arabic"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Arabic"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_english"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="English"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/suggestion_chip_french"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="French"
+            android:textColor="@color/text_default"
+            android:textStyle="bold"
+            app:chipBackgroundColor="@color/list_card_background"
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="24dp" />
+
+    </com.google.android.material.chip.ChipGroup>
+
+
     <!-- Constraintlayout View Groups -->
 
     <androidx.constraintlayout.widget.Group
