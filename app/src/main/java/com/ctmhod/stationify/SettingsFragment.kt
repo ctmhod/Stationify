@@ -257,6 +257,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         val preferenceErrorLog: Preference = Preference(context)
         preferenceErrorLog.title = getString(R.string.pref_error_log_title)
         preferenceErrorLog.setIcon(R.drawable.ic_info_24dp)
+        preferenceErrorLog.summary = getString(R.string.pref_error_log_summary)
         preferenceErrorLog.setOnPreferenceClickListener {
             showErrorLog()
             return@setOnPreferenceClickListener true

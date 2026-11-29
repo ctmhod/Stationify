@@ -236,6 +236,7 @@
     <string name="pref_check_updates_title">Check updates</string>
     <string name="pref_check_updates_summary">Look for a newer version and install it</string>
     <string name="pref_error_log_title">Error log</string>
+    <string name="pref_error_log_summary">View, copy or clear recent app errors</string>
     <string name="error_log_empty">No errors recorded.</string>
     <string name="error_log_copy">Copy</string>
     <string name="error_log_clear">Clear</string>
