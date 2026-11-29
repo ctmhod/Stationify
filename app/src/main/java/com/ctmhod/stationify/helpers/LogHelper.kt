@@ -69,10 +69,12 @@ object LogHelper {
 
     fun e(tag: String, vararg messages: Any) {
         log(tag, Log.ERROR, null, *messages)
+        ErrorLog.record("$tag: ${messages.joinToString("")}")
     }
 
     fun e(tag: String, t: Throwable, vararg messages: Any) {
         log(tag, Log.ERROR, t, *messages)
+        ErrorLog.record("$tag: ${messages.joinToString("")}", t)
     }
 
     fun save(context: Context, tag: String, vararg messages: Any) {
