@@ -16,6 +16,7 @@ package com.ctmhod.stationify
 
 import android.app.Application
 import com.ctmhod.stationify.helpers.AppThemeHelper
+import com.ctmhod.stationify.helpers.ErrorLog
 import com.ctmhod.stationify.helpers.LogHelper
 import com.ctmhod.stationify.helpers.PreferencesHelper
 import com.ctmhod.stationify.helpers.PreferencesHelper.initPreferences
@@ -33,6 +34,7 @@ class Transistor: Application () {
     /* Implements onCreate */
     override fun onCreate() {
         super.onCreate()
+        ErrorLog.init(this)
         LogHelper.v(TAG, "Transistor application started.")
         initPreferences()
         // set Dark / Light theme state

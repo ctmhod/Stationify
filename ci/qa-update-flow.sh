@@ -62,15 +62,15 @@ sleep 8
 tap_text "Settings"
 sleep 4
 shot 10-settings.png
-# "Check for updates" sits at the bottom of the settings list - scroll until it is visible
+# "Check updates" sits at the bottom of the settings list - scroll until it is visible
 found=""
 for i in $(seq 1 8); do
-  if dump_ui && grep -qi "Check for updates" /tmp/uiu.xml; then found=1; break; fi
+  if dump_ui && grep -qi "Check updates" /tmp/uiu.xml; then found=1; break; fi
   adb shell input swipe 540 1500 540 600 400
   sleep 2
 done
-[ -z "$found" ] && echo "WARN: 'Check for updates' never became visible"
-tap_text "Check for updates"
+[ -z "$found" ] && echo "WARN: 'Check updates' never became visible"
+tap_text "Check updates"
 sleep 10
 shot "11-$1.png"
 if [ "$1" = "update-available" ]; then
@@ -86,7 +86,7 @@ if [ "$1" = "update-available" ]; then
   echo "== updates dir after first download =="; list_updates
   adb shell input keyevent 4
   sleep 3
-  tap_text "Check for updates"
+  tap_text "Check updates"
   sleep 8
   shot 12b-update-available-again.png
   echo "== updates dir after check again (expect one apk, no .part) =="; list_updates

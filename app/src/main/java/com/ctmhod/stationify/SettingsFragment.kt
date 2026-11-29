@@ -60,6 +60,8 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
             val d = resources.displayMetrics.density
             rv.setPadding((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), (24 * d).toInt())
             rv.clipToPadding = false
+            // hide the thin scrollbar line on the right (scrolling itself is unchanged)
+            rv.isVerticalScrollBarEnabled = false
         }
         // show action bar
         (activity as AppCompatActivity).supportActionBar?.show()
@@ -192,21 +194,6 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         }
 
 
-        // set up "App Version" preference
-        val preferenceAppVersion: Preference = Preference(context)
-        preferenceAppVersion.title = getString(R.string.pref_app_version_title)
-        preferenceAppVersion.setIcon(R.drawable.ic_info_24dp)
-        preferenceAppVersion.summary = "${getString(R.string.pref_app_version_summary)} ${BuildConfig.VERSION_NAME}"
-        preferenceAppVersion.setOnPreferenceClickListener {
-            // copy to clipboard
-            val clip: ClipData = ClipData.newPlainText("simple text", preferenceAppVersion.summary)
-            val cm: ClipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(clip)
-            Toast.makeText(activity as Context, R.string.toastmessage_copied_to_clipboard, Toast.LENGTH_LONG).show()
-            return@setOnPreferenceClickListener true
-        }
-
-
         // set up "Check for updates" preference
         val preferenceCheckUpdates: Preference = Preference(context)
         preferenceCheckUpdates.title = getString(R.string.pref_check_updates_title)
@@ -234,17 +221,44 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         }
 
 
-        // set up "Contact" preference
+        // set up "Source code" preference
+        val preferenceSourceCode: Preference = Preference(context)
+        preferenceSourceCode.title = getString(R.string.pref_source_code_title)
+        preferenceSourceCode.setIcon(R.drawable.ic_code_24dp)
+        preferenceSourceCode.summary = getString(R.string.pref_source_code_summary)
+        preferenceSourceCode.setOnPreferenceClickListener {
+            val intent = Intent().apply {
+                action = Intent.ACTION_VIEW
+                data = "https://github.com/ctmhod/Stationify".toUri()
+            }
+            startActivity(intent)
+            return@setOnPreferenceClickListener true
+        }
+
+
+        // set up "Contact developer" preference
         val preferenceContact: Preference = Preference(context)
-        preferenceContact.title = "Contact"
-        preferenceContact.setIcon(R.drawable.ic_info_24dp)
-        preferenceContact.summary = "Telegram @ctmhod"
+        preferenceContact.title = getString(R.string.pref_contact_title)
+        preferenceContact.setIcon(R.drawable.ic_support_24dp)
+        preferenceContact.summary = getString(R.string.pref_contact_summary)
         preferenceContact.setOnPreferenceClickListener {
             val intent = Intent().apply {
                 action = Intent.ACTION_VIEW
                 data = "https://t.me/ctmhod".toUri()
             }
             startActivity(intent)
+            return@setOnPreferenceClickListener true
+        }
+
+
+        // set up "Error log" preference (only shown when Android Developer options are on)
+        val developerOptionsOn: Boolean = android.provider.Settings.Global.getInt(
+            (activity as Context).contentResolver, android.provider.Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+        val preferenceErrorLog: Preference = Preference(context)
+        preferenceErrorLog.title = getString(R.string.pref_error_log_title)
+        preferenceErrorLog.setIcon(R.drawable.ic_info_24dp)
+        preferenceErrorLog.setOnPreferenceClickListener {
+            showErrorLog()
             return@setOnPreferenceClickListener true
         }
 
@@ -290,10 +304,11 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
 
         val preferenceCategoryAbout: PreferenceCategory = PreferenceCategory(context)
         preferenceCategoryAbout.title = getString(R.string.pref_about_title)
-        preferenceCategoryAbout.contains(preferenceAppVersion)
         preferenceCategoryAbout.contains(preferenceCheckUpdates)
+        preferenceCategoryAbout.contains(preferenceSourceCode)
         preferenceCategoryAbout.contains(preferenceReportIssue)
         preferenceCategoryAbout.contains(preferenceContact)
+        if (developerOptionsOn) preferenceCategoryAbout.contains(preferenceErrorLog)
 
 
         for (category in listOf(preferenceCategoryGeneral, preferenceCategoryMaintenance, preferenceCategoryAdvanced, preferenceCategoryAbout)) {
@@ -316,12 +331,37 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         screen.addPreference(preferenceEnableEditingStreamUri)
 
         screen.addPreference(preferenceCategoryAbout)
-        screen.addPreference(preferenceAppVersion)
         screen.addPreference(preferenceCheckUpdates)
+        screen.addPreference(preferenceSourceCode)
         screen.addPreference(preferenceReportIssue)
         screen.addPreference(preferenceContact)
+        if (developerOptionsOn) screen.addPreference(preferenceErrorLog)
         for (i in 0 until screen.preferenceCount) { screen.getPreference(i).isSingleLineTitle = false }
         preferenceScreen = screen
+    }
+
+
+
+    /* Shows the local error log with Copy and Clear */
+    private fun showErrorLog() {
+        val ctx: Context = activity as Context
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx, R.style.AlertDialogTheme)
+            .setTitle(R.string.pref_error_log_title)
+            .setMessage(ErrorLog.read().ifBlank { getString(R.string.error_log_empty) })
+            .setPositiveButton(R.string.error_log_copy, null)
+            .setNegativeButton(R.string.error_log_clear, null)
+            .show()
+        dialog.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background)
+        // keep the dialog open after Copy and Clear
+        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val cm: ClipboardManager = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("Stationify error log", ErrorLog.read()))
+            Toast.makeText(ctx, R.string.toastmessage_copied_to_clipboard, Toast.LENGTH_LONG).show()
+        }
+        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+            ErrorLog.clear()
+            dialog.setMessage(getString(R.string.error_log_empty))
+        }
     }
 
 

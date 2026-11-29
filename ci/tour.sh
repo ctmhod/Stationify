@@ -73,13 +73,12 @@ taps "Update Station Images" 2; shot settings-update-images-dialog; back
 taps "Export M3U" 3; shot settings-export-m3u; back
 taps "Edit Streaming Links" 2; shot settings-edit-links-toggled; taps "Edit Streaming Links" 2
 scrolldown; scrolldown; scrolldown; shot settings-bottom
-taps "App Version" 2; shot settings-app-version
-taps "Report Issue" 6; shot settings-report-issue; back; sleep 2
+taps "Report issue" 6; shot settings-report-issue; back; sleep 2
 dump_ui; grep -q "stationify" /tmp/u.xml || relaunch
-taps "Contact" 5; shot settings-contact; back
+taps "Contact developer" 5; shot settings-contact; back
 relaunch
 tap settings_button 3
-taps "Check for updates" 10; shot settings-check-for-updates-result
+taps "Check updates" 10; shot settings-check-for-updates-result
 back; back; sleep 2
 # ---------- play ----------
 relaunch
