@@ -8,9 +8,9 @@
 
     <ImageView
         android:id="@+id/onboarding_waves"
-        android:layout_width="280dp"
-        android:layout_height="190dp"
-        android:layout_marginTop="102dp"
+        android:layout_width="252dp"
+        android:layout_height="171dp"
+        android:layout_marginTop="88dp"
         android:importantForAccessibility="no"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -22,7 +22,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="40dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="8dp"
         android:layout_marginEnd="40dp"
         android:text="@string/onboarding_nothing_playing"
         android:gravity="center"
@@ -37,9 +37,10 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/onboarding_step_1"
         android:layout_width="0dp"
-        android:layout_height="81dp"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="36dp"
+        android:layout_marginTop="22dp"
         android:layout_marginEnd="20dp"
         app:cardBackgroundColor="@color/list_card_background"
         app:cardCornerRadius="24dp"
@@ -54,23 +55,25 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
 
             <TextView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/shape_onboarding_step"
                 android:gravity="center"
                 android:text="1"
                 android:textColor="@color/list_card_mark_starred_star"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -79,7 +82,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/onboarding_step_1_title"
                     android:textColor="@color/text_default"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -88,7 +91,7 @@
                     android:layout_marginTop="4dp"
                     android:text="@string/onboarding_step_1_text"
                     android:textColor="@color/text_lightweight"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -96,9 +99,10 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/onboarding_step_2"
         android:layout_width="0dp"
-        android:layout_height="81dp"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:layout_marginEnd="20dp"
         app:cardBackgroundColor="@color/list_card_background"
         app:cardCornerRadius="24dp"
@@ -113,23 +117,25 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
 
             <TextView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/shape_onboarding_step"
                 android:gravity="center"
                 android:text="2"
                 android:textColor="@color/list_card_mark_starred_star"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -138,7 +144,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/onboarding_step_2_title"
                     android:textColor="@color/text_default"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -147,7 +153,7 @@
                     android:layout_marginTop="4dp"
                     android:text="@string/onboarding_step_2_text"
                     android:textColor="@color/text_lightweight"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -155,9 +161,10 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/onboarding_step_3"
         android:layout_width="0dp"
-        android:layout_height="81dp"
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:layout_marginEnd="20dp"
         app:cardBackgroundColor="@color/list_card_background"
         app:cardCornerRadius="24dp"
@@ -172,23 +179,25 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
 
             <TextView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/shape_onboarding_step"
                 android:gravity="center"
                 android:text="3"
                 android:textColor="@color/list_card_mark_starred_star"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -197,7 +206,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/onboarding_step_3_title"
                     android:textColor="@color/text_default"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -206,7 +215,7 @@
                     android:layout_marginTop="4dp"
                     android:text="@string/onboarding_step_3_text"
                     android:textColor="@color/text_lightweight"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
