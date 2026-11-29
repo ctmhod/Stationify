@@ -3,38 +3,40 @@
     <!-- NIGHT THEME COLORS -->
 
     <!-- app colors -->
-    <color name="app_window_background">#ff1c1b1f</color> <!-- android:colorBackground / colorSurface -->
-    <color name="status_bar_background">#ff49454f</color> <!-- colorSurfaceVariant -->
-    <color name="dialog_background">#ff1c1b1f</color> <!-- android:colorBackground / colorSurface -->
-<!--    <color name="dialog_background">#ff49454f</color> &lt;!&ndash; colorSurfaceVariant &ndash;&gt;-->
-    <color name="app_onboarding_icons">#ffe6e1e5</color> <!-- colorOnBackground / colorOnSurface-->
-    <color name="toolbar_background">#ff49454f</color> <!-- colorSurfaceVariant -->
+    <color name="app_window_background">#ff0a0a0c</color> <!-- android:colorBackground / colorSurface -->
+    <color name="status_bar_background">#ff0a0a0c</color> <!-- colorSurfaceVariant -->
+    <color name="dialog_background">#ff1e1e21</color> <!-- android:colorBackground / colorSurface -->
+<!--    <color name="dialog_background">#ff1e1e21</color> &lt;!&ndash; colorSurfaceVariant &ndash;&gt;-->
+    <color name="app_onboarding_icons">#fff2f2f4</color> <!-- colorOnBackground / colorOnSurface-->
+    <color name="toolbar_background">#ff0a0a0c</color> <!-- colorSurfaceVariant -->
 
     <!-- text & icons -->
-    <color name="text_default">#ffe6e1e5</color> <!-- colorOnBackground / colorOnSurface-->
-    <color name="text_lightweight">#ffcac4d0</color> <!-- colorOnSurfaceVariant -->
-    <color name="text_link">#ffcac4d0</color> <!-- colorPrimaryInverse -->
-    <color name="text_link_separator">#ffcac4d0</color> <!-- colorPrimaryInverse -->
-    <color name="icon_default">#ffe6e1e5</color> <!-- colorOnBackground / colorOnSurface-->
-    <color name="icon_lightweight">#ffcac4d0</color> <!-- colorOnSurfaceVariant -->
-    <color name="icon_lightweight_background">#ff49454f</color> <!-- colorSurfaceVariant -->
+    <color name="text_default">#fff2f2f4</color> <!-- colorOnBackground / colorOnSurface-->
+    <color name="text_lightweight">#ff9b9ba3</color> <!-- colorOnSurfaceVariant -->
+    <color name="text_link">#ff9b9ba3</color> <!-- colorPrimaryInverse -->
+    <color name="text_link_separator">#ff9b9ba3</color> <!-- colorPrimaryInverse -->
+    <color name="icon_default">#fff2f2f4</color> <!-- colorOnBackground / colorOnSurface-->
+    <color name="icon_lightweight">#ff9b9ba3</color> <!-- colorOnSurfaceVariant -->
+    <color name="icon_lightweight_background">#ff262629</color> <!-- colorSurfaceVariant -->
 
     <!-- list -->
-    <color name="list_card_background">#ff1c1b1f</color> <!-- android:colorBackground / colorSurface -->
-    <color name="list_card_cover_background">#ff49454f</color> <!-- colorSurfaceVariant -->
+    <color name="list_card_background">#ff171719</color> <!-- android:colorBackground / colorSurface -->
+    <color name="list_card_cover_background">#ff262629</color> <!-- colorSurfaceVariant -->
     <color name="list_card_delete_background">#fff2b8b5</color> <!-- colorError -->
     <color name="list_card_delete_icon">#ff601410</color> <!-- colorOnError -->
-    <color name="list_card_mark_starred_background">#fffafafa</color> <!-- colorPrimary -->
-    <color name="list_card_mark_starred_star">#ff111114</color> <!-- colorOnPrimary -->
-    <color name="search_result_background">#ff1c1b1f</color> <!-- android:colorBackground / colorSurface -->
-    <color name="search_result_background_selected">#ff49454f</color> <!-- colorSurfaceVariant -->
+    <color name="list_card_mark_starred_background">#fff2f2f4</color> <!-- colorPrimary -->
+    <color name="list_card_mark_starred_star">#ff0e0e10</color> <!-- colorOnPrimary -->
+    <color name="search_result_background">#ff171719</color> <!-- android:colorBackground / colorSurface -->
+    <color name="search_result_background_selected">#ff262629</color> <!-- colorSurfaceVariant -->
 
     <!-- player sheet -->
-    <color name="player_play_pause_icon">#ff111114</color> <!-- colorOnPrimary (light theme) -->
+    <color name="player_play_pause_icon">#ff0e0e10</color> <!-- colorOnPrimary (light theme) -->
     <color name="player_button_background">#ffffffff</color> <!-- colorPrimary (light theme) -->
-    <color name="player_button_buffering">#ff939199</color> <!-- colorPrimaryInverse (light theme) -->
-    <color name="player_sheet_background">#ff111114</color> <!-- colorSurfaceInverse (light theme) -->
-    <color name="player_sheet_text_main">#fffafafa</color> <!-- colorOnSurfaceInverse (light theme) -->
-    <color name="player_sheet_text_details">#fffafafa</color> <!-- colorOnSurfaceInverse (light theme) -->
-    <color name="player_sheet_icon">#fffafafa</color> <!-- colorOnSurfaceInverse (light theme) -->
+    <color name="player_button_buffering">#ff9b9ba3</color> <!-- colorPrimaryInverse (light theme) -->
+    <color name="player_sheet_background">#ff28282c</color> <!-- colorSurfaceInverse (light theme) -->
+    <color name="player_sheet_text_main">#fff4f4f6</color> <!-- colorOnSurfaceInverse (light theme) -->
+    <color name="player_sheet_text_details">#ffa4a4ac</color> <!-- colorOnSurfaceInverse (light theme) -->
+    <color name="player_sheet_icon">#ffb4b4bc</color> <!-- colorOnSurfaceInverse (light theme) -->
+    <color name="station_placeholder_bg">#ff262629</color>
+    <color name="station_placeholder_fg">#fff2f2f4</color>
 </resources>

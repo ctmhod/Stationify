@@ -71,7 +71,7 @@ class RadioBrowserResultAdapter(private val listener: RadioBrowserResultAdapterL
         val searchResult: RadioBrowserResult = searchResults[position]
         // update text
         searchResultViewHolder.nameView.text = searchResult.name
-        searchResultViewHolder.streamView.text = searchResult.url
+        searchResultViewHolder.streamView.text = searchResult.describe()
         // mark selected if necessary
         searchResultViewHolder.searchResultLayout.isSelected = selectedPosition == position
         // toggle text scrolling (marquee) if necessary

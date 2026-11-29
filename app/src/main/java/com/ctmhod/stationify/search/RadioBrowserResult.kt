@@ -30,7 +30,20 @@ data class RadioBrowserResult (@Expose val changeuuid: String,
                                @Expose val url: String,
                                @Expose val url_resolved: String,
                                @Expose val homepage: String,
-                               @Expose val favicon: String) {
+                               @Expose val favicon: String,
+                               @Expose val country: String? = null,
+                               @Expose val codec: String? = null,
+                               @Expose val bitrate: Int? = null) {
+
+    /* Short description for the result list: country, codec and bitrate (never the stream address) */
+    fun describe(): String {
+        val parts: MutableList<String> = mutableListOf()
+        if (!country.isNullOrBlank()) parts.add(country)
+        if (!codec.isNullOrBlank() && !codec.equals("UNKNOWN", ignoreCase = true)) parts.add(codec.uppercase())
+        if (bitrate != null && bitrate > 0) parts.add("$bitrate kbps")
+        return if (parts.isEmpty()) "Radio station" else parts.joinToString(" \u00b7 ")
+    }
+
 
     /* Converts RadioBrowserResult to Station  */
     fun toStation(): Station = Station(

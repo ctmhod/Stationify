@@ -6,10 +6,10 @@
 
         <!-- colorPrimary is used in dialog buttons for example -->
         <item name="colorPrimary">@color/accent_violet</item>
-        <item name="colorPrimaryContainer">#FFE3E3E6</item>
-        <item name="colorSecondaryContainer">#FFE3E3E6</item>
-        <item name="colorTertiaryContainer">#FFE3E3E6</item>
-        <item name="colorSurfaceVariant">#FFE3E3E6</item>
+        <item name="colorPrimaryContainer">#FFE9E9ED</item>
+        <item name="colorSecondaryContainer">#FFE9E9ED</item>
+        <item name="colorTertiaryContainer">#FFE9E9ED</item>
+        <item name="colorSurfaceVariant">#FFE9E9ED</item>
         <item name="colorOnPrimaryContainer">#FF111114</item>
         <item name="colorOnSecondaryContainer">#FF111114</item>
         <item name="colorSecondary">#FF111114</item>
@@ -20,6 +20,8 @@
 
         <!-- Use "light" Status Bar -->
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarColor">@color/status_bar_background</item>
         <item name="android:statusBarColor">@color/status_bar_background</item>
         <item name="android:textAppearanceListItem">@style/SettingsItemTitle</item>
         <item name="android:textAppearanceListItemSecondary">@style/SettingsItemSummary</item>
@@ -34,13 +36,13 @@
     </style>
 
     <style name="RoundedCorners" parent="">
-        <item name="cornerSizeTopLeft">20dp</item>
+        <item name="cornerSizeTopLeft">16dp</item>
         <item name="cornerFamilyTopLeft">rounded</item>
-        <item name="cornerSizeTopRight">20dp</item>
+        <item name="cornerSizeTopRight">16dp</item>
         <item name="cornerFamilyTopRight">rounded</item>
-        <item name="cornerSizeBottomLeft">20dp</item>
+        <item name="cornerSizeBottomLeft">16dp</item>
         <item name="cornerFamilyBottomLeft">rounded</item>
-        <item name="cornerSizeBottomRight">20dp</item>
+        <item name="cornerSizeBottomRight">16dp</item>
         <item name="cornerFamilyBottomRight">rounded</item>
     </style>
     <style name="RoundedCornerLeft" parent="">

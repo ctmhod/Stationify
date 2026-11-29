@@ -4,23 +4,39 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="4dp"
+    android:layout_marginStart="8dp"
+    android:layout_marginEnd="8dp"
+    android:layout_marginBottom="8dp"
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="14dp"
     android:background="@drawable/selector_search_result_item">
 
+    <ImageView
+        android:id="@+id/station_result_icon"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:padding="11dp"
+        android:background="@drawable/shape_circle_tonal"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_music_note_24dp" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/station_name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginStart="14dp"
         android:ellipsize="marquee"
         android:singleLine="true"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
         android:textColor="@color/text_default"
+        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/station_result_icon"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="@string/sample_text_station_name" />
 
@@ -28,15 +44,14 @@
         android:id="@+id/station_url"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginTop="2dp"
         android:ellipsize="marquee"
         android:singleLine="true"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         android:textColor="@color/text_lightweight"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@+id/station_name"
         app:layout_constraintStart_toStartOf="@+id/station_name"
         app:layout_constraintTop_toBottomOf="@+id/station_name"
-        tools:text="@string/sample_text_steam_url" />
+        tools:text="Egypt · MP3 · 128 kbps" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

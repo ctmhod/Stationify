@@ -32,7 +32,7 @@
                 android:id="@+id/station_list"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:paddingTop="88dp"
+                android:paddingTop="92dp"
                 android:clipToPadding="false"
                 android:visibility="visible" />
 
@@ -54,7 +54,7 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:background="@color/app_window_background"
-            android:paddingTop="84dp"
+            android:paddingTop="92dp"
             android:visibility="gone">
 
             <ProgressBar
@@ -92,21 +92,26 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/search_box_card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_gravity="top"
-            android:layout_marginStart="24dp"
+            android:layout_marginStart="16dp"
             android:layout_marginTop="16dp"
-            android:layout_marginEnd="76dp"
+            android:layout_marginEnd="80dp"
             app:cardBackgroundColor="@color/list_card_background"
-            app:cardCornerRadius="32dp"
-            app:cardElevation="2dp">
+            app:cardCornerRadius="28dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/station_search_box_view"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:background="@android:color/transparent"
                 app:iconifiedByDefault="false"
+                app:searchIcon="@drawable/ic_search_24dp"
+                app:closeIcon="@drawable/ic_clear_24dp"
+                app:queryBackground="@android:color/transparent"
+                app:submitBackground="@android:color/transparent"
                 app:queryHint="@string/dialog_find_station_hint" />
 
         </com.google.android.material.card.MaterialCardView>
@@ -114,14 +119,14 @@
         <!-- SETTINGS (fixed top-end corner) -->
         <ImageButton
             android:id="@+id/settings_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:layout_gravity="top|end"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="@drawable/shape_circle_card"
             android:contentDescription="@string/descr_card_settings_button"
-            android:padding="8dp"
+            android:padding="14dp"
             app:srcCompat="@drawable/ic_settings_24dp"
             app:tint="@color/icon_default" />
 
