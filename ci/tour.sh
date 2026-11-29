@@ -88,6 +88,15 @@ tap sheet_next_metadata_button 2; shot player-next-metadata
 back; sleep 2; shot player-collapsed
 tap player_play_button 3; shot player-stopped
 tap player_play_button 6; shot player-playing-again
+# ---------- keep-alive behaviour ----------
+echo "KA before: $(adb shell dumpsys media_session | grep -m3 -E 'state=PlaybackState' | head -2)"
+adb shell svc wifi disable; adb shell svc data disable; sleep 25
+echo "KA offline: $(adb shell dumpsys media_session | grep -m3 -E 'state=PlaybackState' | head -2)"
+shot keepalive-offline
+adb shell svc wifi enable; adb shell svc data enable; sleep 40
+echo "KA after reconnect: $(adb shell dumpsys media_session | grep -m3 -E 'state=PlaybackState' | head -2)"
+adb logcat -d | grep -i "Stream stalled" | tail -3
+shot keepalive-recovered
 # ---------- station list ----------
 shot station-list
 tap starred_icon 2; shot station-starred-toggle
