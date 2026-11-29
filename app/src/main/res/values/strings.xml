@@ -93,7 +93,7 @@
     <string name="pref_m3u_export_summary">Save your radio stations to an M3U playlist file that can be imported into other players.</string>
     <string name="pref_m3u_export_title">Export M3U</string>
     <string name="pref_report_issue_summary">Report bugs and suggest improvements on GitHub.</string>
-    <string name="pref_report_issue_title">Report a bug or issue</string>
+    <string name="pref_report_issue_title">Report issue</string>
     <string name="pref_theme_selection_mode_dark">Dark mode</string>
     <string name="pref_theme_selection_mode_device_default">Same as device</string>
     <string name="pref_theme_selection_mode_light">Light mode</string>
@@ -233,7 +233,7 @@
     <string name="pref_restore_title">Restore Stations</string>
     <string name="pref_restore_summary">Restore collection of radio stations from backup. Existing stations will be replaced.</string>
     <string name="toastmessage_collection_backup">Backing up radio stations to:</string>
-    <string name="pref_check_updates_title">Check for updates</string>
+    <string name="pref_check_updates_title">Check updates</string>
     <string name="pref_check_updates_summary">Download the latest version</string>
     <string name="dialog_update_checking_title">Check for updates</string>
     <string name="dialog_update_checking_message">Checking for updates...</string>
@@ -254,5 +254,5 @@
     <string name="onboarding_suggestions_headline">Popular searches</string>
     <string name="onboarding_tip">Search above, or paste a stream link in the search box to add a station.</string>
     <string name="pref_source_code_title">Source code</string>
-    <string name="pref_developer_title">Developer</string>
+    <string name="pref_developer_title">Contact developer</string>
 </resources>
