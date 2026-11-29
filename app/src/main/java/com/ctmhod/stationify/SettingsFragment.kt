@@ -211,9 +211,24 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         val preferenceCheckUpdates: Preference = Preference(context)
         preferenceCheckUpdates.title = getString(R.string.pref_check_updates_title)
         preferenceCheckUpdates.setIcon(R.drawable.ic_cloud_download_36dp)
-        preferenceCheckUpdates.summary = getString(R.string.pref_check_updates_summary)
+        preferenceCheckUpdates.summary = "${getString(R.string.pref_app_version_summary)} ${BuildConfig.VERSION_NAME}"
         preferenceCheckUpdates.setOnPreferenceClickListener {
             appUpdateFlow.check()
+            return@setOnPreferenceClickListener true
+        }
+
+
+        // set up "Source code" preference
+        val preferenceSourceCode: Preference = Preference(context)
+        preferenceSourceCode.title = getString(R.string.pref_source_code_title)
+        preferenceSourceCode.setIcon(R.drawable.ic_developer_mode_24dp)
+        preferenceSourceCode.summary = "github.com/ctmhod/Stationify"
+        preferenceSourceCode.setOnPreferenceClickListener {
+            val intent = Intent().apply {
+                action = Intent.ACTION_VIEW
+                data = "https://github.com/ctmhod/Stationify".toUri()
+            }
+            startActivity(intent)
             return@setOnPreferenceClickListener true
         }
 
@@ -236,7 +251,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
 
         // set up "Contact" preference
         val preferenceContact: Preference = Preference(context)
-        preferenceContact.title = "Contact"
+        preferenceContact.title = getString(R.string.pref_developer_title)
         preferenceContact.setIcon(R.drawable.ic_info_24dp)
         preferenceContact.summary = "Telegram @ctmhod"
         preferenceContact.setOnPreferenceClickListener {
@@ -290,8 +305,8 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
 
         val preferenceCategoryAbout: PreferenceCategory = PreferenceCategory(context)
         preferenceCategoryAbout.title = getString(R.string.pref_about_title)
-        preferenceCategoryAbout.contains(preferenceAppVersion)
         preferenceCategoryAbout.contains(preferenceCheckUpdates)
+        preferenceCategoryAbout.contains(preferenceSourceCode)
         preferenceCategoryAbout.contains(preferenceReportIssue)
         preferenceCategoryAbout.contains(preferenceContact)
 
@@ -316,8 +331,8 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         screen.addPreference(preferenceEnableEditingStreamUri)
 
         screen.addPreference(preferenceCategoryAbout)
-        screen.addPreference(preferenceAppVersion)
         screen.addPreference(preferenceCheckUpdates)
+        screen.addPreference(preferenceSourceCode)
         screen.addPreference(preferenceReportIssue)
         screen.addPreference(preferenceContact)
         for (i in 0 until screen.preferenceCount) { screen.getPreference(i).isSingleLineTitle = false }

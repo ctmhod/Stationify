@@ -93,7 +93,7 @@
     <string name="pref_m3u_export_summary">Save your radio stations to an M3U playlist file that can be imported into other players.</string>
     <string name="pref_m3u_export_title">Export M3U</string>
     <string name="pref_report_issue_summary">Report bugs and suggest improvements on GitHub.</string>
-    <string name="pref_report_issue_title">Report Issue</string>
+    <string name="pref_report_issue_title">Report a bug or issue</string>
     <string name="pref_theme_selection_mode_dark">Dark mode</string>
     <string name="pref_theme_selection_mode_device_default">Same as device</string>
     <string name="pref_theme_selection_mode_light">Light mode</string>
@@ -253,4 +253,6 @@
     <string name="dialog_update_open_settings">Open Settings</string>
     <string name="onboarding_suggestions_headline">Popular searches</string>
     <string name="onboarding_tip">Search above, or paste a stream link in the search box to add a station.</string>
+    <string name="pref_source_code_title">Source code</string>
+    <string name="pref_developer_title">Developer</string>
 </resources>
