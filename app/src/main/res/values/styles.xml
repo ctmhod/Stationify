@@ -3,6 +3,8 @@
 
     <!-- Base application theme -->
     <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="alertDialogTheme">@style/AlertDialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/AlertDialogTheme</item>
 
         <!-- colorPrimary is used in dialog buttons for example -->
         <item name="colorPrimary">@color/accent_violet</item>
@@ -34,6 +36,7 @@
     <style name="AlertDialogTheme" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="colorSurface">@color/dialog_background</item>
         <item name="shapeAppearanceOverlay">@style/DialogShape</item>
+        <item name="android:windowBackground">@drawable/shape_dialog_background</item>
     </style>
 
     <style name="DialogShape" parent="">

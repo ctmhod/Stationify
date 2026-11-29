@@ -80,7 +80,6 @@ tap station_name 6; shot battery-prompt
 tap "Allow" 8; shot playing
 # ---------- player sheet ----------
 tap player_station_name 3; shot player-expanded
-adb shell input swipe 540 1500 540 700 300; sleep 2; shot player-expanded-scrolled
 tap sheet_streaming_link_icon 2; shot player-copy-link
 tap sleep_timer_start_button 3; shot player-sleep-timer-started
 tap sleep_timer_cancel_button 2; shot player-sleep-timer-cancelled
@@ -102,6 +101,13 @@ longtap station_name 3; shot station-long-press-edit
 adb shell input swipe 540 1500 540 700 300; sleep 2; shot station-edit-scrolled; back; sleep 2
 tap "Add a new station" 3; shot add-station-dialog; back; sleep 2
 tap "Down" 2
+# ---------- dark ----------
+adb shell cmd uimode night yes; sleep 3
+shot dark-station-list
+tap player_station_name 3; shot dark-player-expanded; back; sleep 2
+tap settings_button 3; shot dark-settings
+tap "App Theme" 2; shot dark-settings-theme-dialog; back; back; sleep 2
+adb shell cmd uimode night no; sleep 3
 # ---------- landscape ----------
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
 shot landscape-list
