@@ -1,0 +1,53 @@
+name: Release v0.2.2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 11
+
+      - uses: gradle/gradle-build-action@v2
+
+      - name: Decode signing keystore
+        env:
+          STATIONIFY_KEYSTORE_B64: ${{ secrets.STATIONIFY_KEYSTORE_B64 }}
+        run: |
+          echo "$STATIONIFY_KEYSTORE_B64" | base64 -d > app/stationify-release.keystore
+
+      - name: Build signed release APK
+        env:
+          STATIONIFY_STORE_PASSWORD: ${{ secrets.STATIONIFY_KEY_PASSWORD }}
+          STATIONIFY_KEY_PASSWORD: ${{ secrets.STATIONIFY_KEY_PASSWORD }}
+        run: bash ./gradlew assembleRelease
+
+      - name: Collect all-architecture APKs
+        run: |
+          ls -la app/build/outputs/apk/release/
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-universal-release.apk out/Stationify-v0.2.2-all-universal.apk
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            cp app/build/outputs/apk/release/app-$abi-release.apk out/Stationify-v0.2.2-$abi.apk
+          done
+          ls -la out
+
+      - name: Upload signed APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: stationify-v022-apks
+          path: out/*.apk
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.2.2 out/Stationify-v0.2.2-all-universal.apk out/Stationify-v0.2.2-arm64-v8a.apk out/Stationify-v0.2.2-armeabi-v7a.apk out/Stationify-v0.2.2-x86.apk out/Stationify-v0.2.2-x86_64.apk --title "Stationify v0.2.2" --notes-file ci/release-notes-022.md --target "$GITHUB_SHA"
