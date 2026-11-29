@@ -2,7 +2,7 @@
 
 <h1 align="center">Stationify</h1>
 
-<p align="center">Status: v0.2.0 is the latest release. <a href="https://github.com/ctmhod/Stationify/releases/download/v0.2.0/Stationify-v0.2.0-all-universal.apk">Download the APK</a> (universal, Android 10 or later, works on every phone). Other builds (arm64-v8a, armeabi-v7a, x86, x86_64) are on the <a href="https://github.com/ctmhod/Stationify/releases/latest">release page</a>.</p>
+<p align="center">Status: v0.2.1 is the latest release. <a href="https://github.com/ctmhod/Stationify/releases/download/v0.2.1/Stationify-v0.2.1-all-universal.apk">Download the APK</a> (universal, Android 10 or later, works on every phone). Other builds (arm64-v8a, armeabi-v7a, x86, x86_64) are on the <a href="https://github.com/ctmhod/Stationify/releases/latest">release page</a>.</p>
 
 Stationify is a simple internet radio app for Android. Type what you want to hear, pick a station, and listen.
 
