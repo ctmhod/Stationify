@@ -20,7 +20,7 @@ Stationify is a simple internet radio app for Android. Type what you want to hea
 
 ## Download
 
-Get the latest signed APK from the [Releases](https://github.com/ctmhod/Stationify/releases) page. Requires Android 10 or newer.
+Get the latest signed APK from the [Releases](https://github.com/ctmhod/Stationify/releases) page.
 
 ## Contact
 
