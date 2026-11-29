@@ -3,18 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/onboarding_layout"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
+    android:paddingTop="92dp"
     android:visibility="visible">
 
     <ImageView
         android:id="@+id/onboarding_waves"
         android:layout_width="252dp"
         android:layout_height="171dp"
-        android:layout_marginTop="88dp"
         android:importantForAccessibility="no"
+        app:layout_constraintBottom_toTopOf="@+id/onboarding_headline"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
         app:srcCompat="@drawable/ic_onboarding_waves" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -30,6 +32,7 @@
         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
         android:textStyle="bold"
         android:textColor="@color/text_default"
+        app:layout_constraintBottom_toTopOf="@+id/onboarding_step_1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/onboarding_waves" />
@@ -46,6 +49,7 @@
         app:cardCornerRadius="24dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/onboarding_step_2"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/onboarding_headline">
@@ -108,6 +112,7 @@
         app:cardCornerRadius="24dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/onboarding_step_3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/onboarding_step_1">
@@ -170,6 +175,7 @@
         app:cardCornerRadius="24dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/onboarding_step_2">
