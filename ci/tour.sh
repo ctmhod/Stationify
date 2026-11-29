@@ -32,6 +32,7 @@ PY
 }
 tap() { dump_ui || true; xy=$(find_xy "$1"); echo "TAP '$1' -> ${xy:-NOT FOUND}"; [ -n "$xy" ] && adb shell input tap $xy; sleep ${2:-3}; [ -n "$xy" ]; }
 longtap() { dump_ui || true; xy=$(find_xy "$1"); echo "LONGTAP '$1' -> ${xy:-NOT FOUND}"; [ -n "$xy" ] && adb shell input swipe $xy $xy 1200; sleep ${2:-3}; [ -n "$xy" ]; }
+taps() { scrollup; scrollup; scrollup; xy=; for k in 1 2 3 4 5 6; do dump_ui || true; xy=$(find_xy "$1"); [ -n "$xy" ] && break; scrolldown; done; echo "TAPS '$1' -> ${xy:-NOT FOUND}"; [ -n "$xy" ] && adb shell input tap $xy; sleep ${2:-3}; [ -n "$xy" ]; }
 back() { adb shell input keyevent 4; sleep 2; }
 scrolldown() { adb shell input swipe 540 1500 540 600 400; sleep 2; }
 scrollup() { adb shell input swipe 540 600 540 1500 400; sleep 2; }
@@ -56,21 +57,20 @@ shot search-results
 # ---------- settings tour ----------
 tap settings_button 3
 shot settings-top
-tap "App Theme" 2; shot settings-app-theme-dialog; back
-tap "Resume on start" 2; shot settings-resume-on; tap "Resume on start" 2; shot settings-resume-off
-tap "Edit Stations" 2; shot settings-edit-stations-toggled; tap "Edit Stations" 2
-tap "Update Station Images" 2; shot settings-update-images-dialog; back
-tap "Export M3U" 3; shot settings-export-m3u; back
-scrolldown; shot settings-scrolled
-tap "Edit Streaming Links" 2; shot settings-edit-links-toggled; tap "Edit Streaming Links" 2
-scrolldown; scrolldown; shot settings-bottom
-tap "App Version" 2; shot settings-app-version
-tap "Report Issue" 6; shot settings-report-issue; back; sleep 2
+taps "App Theme" 2; shot settings-app-theme-dialog; back
+taps "Resume on start" 2; shot settings-resume-on; taps "Resume on start" 2; shot settings-resume-off
+taps "Keep the station" 2; shot settings-keep-alive-off; taps "Keep the station" 2; shot settings-keep-alive-on
+taps "Update Station Images" 2; shot settings-update-images-dialog; back
+taps "Export M3U" 3; shot settings-export-m3u; back
+taps "Edit Streaming Links" 2; shot settings-edit-links-toggled; taps "Edit Streaming Links" 2
+scrolldown; scrolldown; scrolldown; shot settings-bottom
+taps "App Version" 2; shot settings-app-version
+taps "Report Issue" 6; shot settings-report-issue; back; sleep 2
 dump_ui; grep -q "stationify" /tmp/u.xml || relaunch
-tap "Contact" 5; shot settings-contact; back
+taps "Contact" 5; shot settings-contact; back
 relaunch
-tap settings_button 3; scrolldown; scrolldown; scrolldown
-tap "Check for updates" 10; shot settings-check-for-updates-result
+tap settings_button 3
+taps "Check for updates" 10; shot settings-check-for-updates-result
 back; back; sleep 2
 # ---------- play ----------
 relaunch
@@ -97,19 +97,21 @@ adb shell svc wifi enable; adb shell svc data enable; sleep 40
 echo "KA after reconnect: $(adb shell dumpsys media_session | grep -m3 -E 'state=PlaybackState' | head -2)"
 adb logcat -d | grep -i "Stream stalled" | tail -3
 shot keepalive-recovered
-# ---------- station list ----------
+# ---------- station list and editing ----------
+back; sleep 2
 shot station-list
-tap starred_icon 2; shot station-starred-toggle
-tap station_icon 3; shot station-image-tap; back
-tap "Options" 3; shot station-options-menu
-tap "Rename" 3; shot station-rename-dialog; back; sleep 2
-tap "Options" 3; tap "Place on Home screen" 3; shot station-place-on-home; back; sleep 2
-tap "Options" 3; tap "Change icon" 4; shot station-change-icon; back; sleep 2
-tap "Options" 3; tap "Delete" 3; shot station-delete-confirm; tap "Cancel" 2
-longtap station_name 3; shot station-long-press-edit
-adb shell input swipe 540 1500 540 700 300; sleep 2; shot station-edit-scrolled; back; sleep 2
-tap "Add a new station" 3; shot add-station-dialog; back; sleep 2
-tap "Down" 2
+tap settings_button 3
+taps "Edit Stations" 2; shot settings-edit-stations-on
+back; sleep 2
+longtap station_name 3; shot station-edit-view
+tap place_on_home_screen_button 3; shot station-place-on-home; back; sleep 2
+dump_ui || true; find_xy cancel_button >/dev/null && tap cancel_button 2
+shot station-edit-closed
+# swipe left to delete
+adb shell input swipe 900 450 100 450 300; sleep 3; shot station-swipe-delete
+back; sleep 2
+shot station-after-swipe
+tap station_name 4; shot station-tap-toggles-playback
 # ---------- dark ----------
 adb shell cmd uimode night yes; sleep 3
 shot dark-station-list
