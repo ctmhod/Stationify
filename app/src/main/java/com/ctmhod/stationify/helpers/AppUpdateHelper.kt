@@ -113,6 +113,17 @@ object AppUpdateHelper {
         updatesDir(context).listFiles()?.forEach { if (keep == null || it.absolutePath != keep.absolutePath) it.delete() }
     }
 
+    /* On app start: removes downloaded update files that are already installed (or older), plus partial downloads.
+       A newer, complete file stays so a pending install can still continue. */
+    fun cleanupInstalled(context: Context) {
+        if (isDownloading) return
+        val installed: String = BuildConfig.VERSION_NAME
+        updatesDir(context).listFiles()?.forEach { f ->
+            val v: String? = Regex("^Stationify-(.+)\\.apk$").find(f.name)?.groupValues?.get(1)
+            if (v == null || !isNewer(v, installed)) f.delete()
+        }
+    }
+
     /* An already downloaded, complete copy of exactly this version, or null */
     fun cachedApk(context: Context, version: String): File? {
         val f: File = apkFile(context, version)
