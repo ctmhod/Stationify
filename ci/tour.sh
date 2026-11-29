@@ -102,15 +102,15 @@ shot station-list
 tap settings_button 3
 taps "Edit Stations" 2; shot settings-edit-stations-on
 back; sleep 2
-longtap station_name 3; shot station-edit-view
-tap place_on_home_screen_button 3; shot station-place-on-home; back; sleep 2
-dump_ui || true; find_xy cancel_button >/dev/null && tap cancel_button 2
+longtap station_card 3; shot station-edit-view
+if tap place_on_home_screen_button 3; then shot station-place-on-home; back; sleep 2; fi
+tap cancel_button 2 || true
 shot station-edit-closed
 # swipe left to delete
 adb shell input swipe 900 450 100 450 300; sleep 3; shot station-swipe-delete
-back; sleep 2
+tap "Cancel" 2 || true
 shot station-after-swipe
-tap station_name 4; shot station-tap-toggles-playback
+tap station_card 4; shot station-tap-toggles-playback
 # ---------- dark ----------
 adb shell cmd uimode night yes; sleep 3
 shot dark-station-list
