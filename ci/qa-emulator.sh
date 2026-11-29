@@ -153,7 +153,7 @@ PYEOF
 }
 
 session_state() {
-  adb shell dumpsys media_session 2>/dev/null | grep -o "state=PlaybackState {state=[0-9]*" | head -1 || true
+  adb shell dumpsys media_session 2>/dev/null | grep -A6 "com.ctmhod.stationify" | grep -o "state=PlaybackState {state=[0-9]*" | head -1 || true
 }
 
 # back out of any leftover overlay, then make sure the app is in the foreground
@@ -206,6 +206,8 @@ else
   echo "WARN: could not pull collection.json"
 fi
 # open Settings and tap "Update Station Images" (scrolling until visible), then confirm
+adb shell am start -n com.ctmhod.stationify/.MainActivity
+sleep 3
 setxy=$(find_xy settings_button)
 echo "settings button at: $setxy"
 [ -n "$setxy" ] && adb shell input tap $setxy
@@ -217,6 +219,7 @@ for i in 1 2 3 4 5; do
   adb shell input swipe 540 1200 540 600 400
   sleep 2
 done
+if [ -z "$updxy" ]; then shot 10z-settings-miss.png; fi
 echo "update images row at: $updxy"
 [ -n "$updxy" ] && adb shell input tap $updxy
 sleep 3
@@ -254,6 +257,7 @@ if [ -n "$cardxy" ]; then
     sleep 5
   done
   echo "session before delete (want state=3): $(session_state)"
+  shot 11-pre-delete-playing.png
   # slow partial swipe: capture the new swipe-delete look
   adb shell input swipe 1000 $cy 600 $cy 3000 &
   SWIPE_BG=$!
@@ -265,7 +269,12 @@ if [ -n "$cardxy" ]; then
   adb shell input swipe 1000 $cy 200 $cy 300
   sleep 3
   shot 11b-delete-confirm.png
-  remxy=$(tap_text "Remove")
+  remxy=""
+  for i in 1 2 3; do
+    remxy=$(tap_text "Remove")
+    [ -n "$remxy" ] && break
+    sleep 2
+  done
   echo "remove button at: $remxy"
   [ -n "$remxy" ] && adb shell input tap $remxy
   sleep 6
@@ -278,7 +287,9 @@ if [ -n "$cardxy" ]; then
   shot 11d-after-delete-foreground.png
 fi
 echo "--- logcat: crashes (want none) ---"
-adb logcat -d 2>/dev/null | grep -E "FATAL EXCEPTION|AndroidRuntime" | tail -10 || true
+adb logcat -d > "$SHOTS/logcat.txt" 2>/dev/null || true
+grep -E "FATAL EXCEPTION" "$SHOTS/logcat.txt" | tail -10 || true
+grep -c "com.ctmhod.stationify" "$SHOTS/logcat.txt" || true
 
 
 # === rotation test ===
