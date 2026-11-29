@@ -55,6 +55,12 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         super.onViewCreated(view, savedInstanceState)
         // set the background color
         view.setBackgroundColor(resources.getColor(R.color.app_window_background, null))
+        // roomy, rounded list
+        listView?.let { rv ->
+            val d = resources.displayMetrics.density
+            rv.setPadding((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), (24 * d).toInt())
+            rv.clipToPadding = false
+        }
         // show action bar
         (activity as AppCompatActivity).supportActionBar?.show()
         (activity as AppCompatActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)

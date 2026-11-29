@@ -39,4 +39,5 @@
     <color name="player_sheet_icon">#ffb4b4bc</color> <!-- colorOnSurfaceInverse (light theme) -->
     <color name="station_placeholder_bg">#ff262629</color>
     <color name="station_placeholder_fg">#fff2f2f4</color>
+    <color name="player_sheet_card">#ff38383d</color>
 </resources>
