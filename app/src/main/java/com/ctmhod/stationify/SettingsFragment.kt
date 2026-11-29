@@ -259,6 +259,16 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         preferenceAutoResume.setDefaultValue(PreferencesHelper.loadAutoResume())
 
 
+        // set up "Keep the station playing" preference
+        val preferenceKeepAlive: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context).apply { widgetLayoutResource = R.layout.pref_widget_switch }
+        preferenceKeepAlive.title = getString(R.string.pref_keep_alive_title)
+        preferenceKeepAlive.setIcon(R.drawable.ic_refresh_24dp)
+        preferenceKeepAlive.key = Keys.PREF_KEEP_ALIVE
+        preferenceKeepAlive.summaryOn = getString(R.string.pref_keep_alive_summary_on)
+        preferenceKeepAlive.summaryOff = getString(R.string.pref_keep_alive_summary_off)
+        preferenceKeepAlive.setDefaultValue(PreferencesHelper.loadKeepAlive())
+
+
         // set preference categories
         val preferenceCategoryGeneral: PreferenceCategory = PreferenceCategory(activity as Context)
         preferenceCategoryGeneral.title = getString(R.string.pref_general_title)
@@ -294,6 +304,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         screen.addPreference(preferenceCategoryGeneral)
         screen.addPreference(preferenceThemeSelection)
         screen.addPreference(preferenceAutoResume)
+        screen.addPreference(preferenceKeepAlive)
         screen.addPreference(preferenceCategoryMaintenance)
         screen.addPreference(preferenceUpdateStationImages)
 //        screen.addPreference(preferenceUpdateCollection)
