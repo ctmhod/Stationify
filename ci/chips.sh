@@ -56,14 +56,14 @@ relaunch
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
 shot start-landscape
 adb shell settings put system user_rotation 0; sleep 2
-adb shell cmd uimode night yes; sleep 3
+adb shell pm clear com.ctmhod.stationify; adb shell cmd uimode night yes; sleep 3
 relaunch
 shot start-dark
-adb shell wm size 720x1280; adb shell wm density 320; sleep 3; relaunch
+adb shell wm size 720x1280; adb shell wm density 320; sleep 3; adb shell pm clear com.ctmhod.stationify; relaunch
 shot start-small-screen
 adb shell wm size reset; adb shell wm density reset
 adb shell cmd uimode night no
 adb shell svc wifi disable; adb shell svc data disable; sleep 3
-relaunch; tap suggestion_chip_news 8; shot chip-offline
+adb shell pm clear com.ctmhod.stationify; relaunch; shot start-offline; tap suggestion_chip_news 8; shot chip-offline
 adb shell svc wifi enable; adb shell svc data enable
 echo CHIPS DONE
