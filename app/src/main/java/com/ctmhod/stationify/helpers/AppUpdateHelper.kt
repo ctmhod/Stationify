@@ -241,7 +241,7 @@ class AppUpdateFlow(private val activity: Activity) {
             .setMessage(R.string.dialog_update_checking_message)
             .setCancelable(true)
             .setOnCancelListener { cancelled = true }
-            .show()
+            .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
 
         CoroutineScope(Dispatchers.IO).launch {
             val release: AppUpdateHelper.ReleaseInfo? = AppUpdateHelper.fetchLatestRelease()
@@ -280,7 +280,7 @@ class AppUpdateFlow(private val activity: Activity) {
             .setTitle(R.string.dialog_update_latest_title)
             .setMessage(activity.getString(R.string.dialog_update_latest_message, BuildConfig.VERSION_NAME))
             .setPositiveButton(R.string.dialog_update_ok, null)
-            .show()
+            .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }
 
     private fun showError() {
@@ -288,7 +288,7 @@ class AppUpdateFlow(private val activity: Activity) {
             .setTitle(R.string.dialog_update_error_title)
             .setMessage(R.string.dialog_update_error_message)
             .setPositiveButton(R.string.dialog_update_ok, null)
-            .show()
+            .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }
 
     private fun showUpdateAvailable(release: AppUpdateHelper.ReleaseInfo) {
@@ -297,7 +297,7 @@ class AppUpdateFlow(private val activity: Activity) {
             .setMessage(activity.getString(R.string.dialog_update_available_message, release.versionName, BuildConfig.VERSION_NAME))
             .setPositiveButton(R.string.dialog_update_download) { _, _ -> startOrJoin(release) }
             .setNegativeButton(R.string.dialog_update_cancel, null)
-            .show()
+            .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }
 
     /* Reuse a finished download, join a running one, or start exactly one new one */
@@ -329,7 +329,7 @@ class AppUpdateFlow(private val activity: Activity) {
                 AppUpdateHelper.listener = null
                 AppUpdateHelper.cancelDownload(activity)
             }
-            .show()
+            .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
 
         AppUpdateHelper.listener = object : AppUpdateHelper.Listener {
             override fun onProgress(percent: Int) {
@@ -368,7 +368,7 @@ class AppUpdateFlow(private val activity: Activity) {
                     activity.startActivity(intent)
                 }
                 .setNegativeButton(R.string.dialog_update_cancel, null)
-                .show()
+                .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
         }
     }
 }
