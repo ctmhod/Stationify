@@ -302,7 +302,8 @@ if [ -n "$cardxy" ]; then
   shot 11c-after-delete.png
   echo "session after deleting playing station (want state=1 or none): $(session_state)"
   echo "notifications still posted by the app (want 0):"
-  adb shell dumpsys notification 2>/dev/null | grep -c "com.ctmhod.stationify" || true
+  adb shell dumpsys notification 2>/dev/null > "$SHOTS/notification-dump.txt" || true
+  grep -c "NotificationRecord.*pkg=com.ctmhod.stationify " "$SHOTS/notification-dump.txt" || true
   adb shell am start -n com.ctmhod.stationify/.MainActivity
   sleep 3
   shot 11d-after-delete-foreground.png
