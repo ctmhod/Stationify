@@ -5,5 +5,5 @@
     android:viewportHeight="24">
     <path
         android:strokeColor="@color/player_sheet_icon" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M15 18l-6-6 6-6"/>
+        android:pathData="M 15 18 l -6 -6 6 -6"/>
 </vector>

@@ -5,5 +5,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="@color/list_card_mark_starred_star" android:strokeColor="@color/list_card_mark_starred_star" android:strokeWidth="1.5" android:strokeLineJoin="round"
-        android:pathData="M12 2.5l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.3l-5.8 3.1 1.1-6.45-4.7-4.6 6.5-.95L12 2.5z"/>
+        android:pathData="M 12 2.5 l 2.9 5.9 6.5 .95 -4.7 4.6 1.1 6.45 L 12 17.3 l -5.8 3.1 1.1 -6.45 -4.7 -4.6 6.5 -.95 L 12 2.5 z"/>
 </vector>
