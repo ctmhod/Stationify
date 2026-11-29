@@ -123,7 +123,7 @@
     <string name="descr_player_playback_button">Play/pause</string>
     <!-- Onboarding -->
     <string name="onboarding_app_description">Radio App</string>
-    <string name="onboarding_app_get_started">Search for a radio station, or tap a suggestion below</string>
+    <string name="onboarding_app_get_started">Search above for a radio station</string>
     <string name="onboarding_app_import_running">Importing your stations…</string>
     <string name="player_sheet_p_no_data" translatable="false">-</string>
     <!-- Sample Text -->
@@ -252,5 +252,5 @@
     <string name="dialog_update_install_permission_message">To install the update, allow Stationify to install other apps. Open Settings?</string>
     <string name="dialog_update_open_settings">Open Settings</string>
     <string name="onboarding_suggestions_headline">Popular searches</string>
-    <string name="onboarding_tip">Tip: you can also paste a stream link in the search box.</string>
+    <string name="onboarding_tip">Paste a stream link in the search box to add it.</string>
 </resources>
