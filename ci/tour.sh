@@ -45,15 +45,14 @@ adb shell input keyevent 82 || true
 adb install -r "$1"
 adb shell pm grant com.ctmhod.stationify android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 adb shell am force-stop com.ctmhod.stationify; sleep 2
-adb shell am start -n com.ctmhod.stationify/.MainActivity >/dev/null; sleep 0.4
-shot splash-launch-light
-sleep 8
+splashframes() { adb shell am force-stop com.ctmhod.stationify; sleep 2
+  adb shell "am start -n com.ctmhod.stationify/.MainActivity >/dev/null; for i in 1 2 3 4 5 6; do screencap -p /sdcard/f\$i.png; done"
+  for i in 1 2 3 4 5 6; do n=$((n+1)); adb pull /sdcard/f$i.png "tour/$(printf %02d $n)-splash-$1-f$i.png" >/dev/null; done; sleep 8; }
+splashframes light
 adb shell cmd uimode night yes; sleep 2
-adb shell am force-stop com.ctmhod.stationify; sleep 2
-adb shell am start -n com.ctmhod.stationify/.MainActivity >/dev/null; sleep 0.4
-shot splash-launch-dark
-sleep 8
+splashframes dark
 adb shell cmd uimode night no; sleep 2
+[ -n "$SPLASH_ONLY" ] && exit 0
 relaunch
 adb logcat -d -b crash | head -60 > tour/crash.txt; cat tour/crash.txt
 shot home-empty
@@ -129,6 +128,7 @@ tap settings_button 3; shot dark-settings
 tap "App Theme" 2; shot dark-settings-theme-dialog; back; back; sleep 2
 adb shell cmd uimode night no; sleep 3
 # ---------- landscape ----------
+relaunch
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
 shot landscape-list
 tap settings_button 3; shot landscape-settings; back
