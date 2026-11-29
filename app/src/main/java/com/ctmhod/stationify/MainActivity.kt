@@ -14,6 +14,7 @@
 
 package com.ctmhod.stationify
 
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -44,7 +45,7 @@ class MainActivity: AppCompatActivity() {
     /* Overrides onCreate from AppCompatActivity */
     override fun onCreate(savedInstanceState: Bundle?) {
         // black launch screen with only the app icon, then switch to the normal theme
-        androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen(this)
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // house-keeping: determine if edit stations is enabled by default todo: remove in 2023
