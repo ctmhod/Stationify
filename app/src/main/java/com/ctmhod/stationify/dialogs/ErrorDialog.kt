@@ -83,6 +83,6 @@ class ErrorDialog {
         })
 
         // display error dialog
-        builder.show()
+        builder.show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }
 }
