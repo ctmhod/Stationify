@@ -43,7 +43,13 @@
     <style name="AlertDialogTheme" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="colorSurface">@color/dialog_background</item>
         <item name="shapeAppearanceOverlay">@style/DialogShape</item>
+        <item name="shapeAppearanceLargeComponent">@style/DialogShapeAppearance</item>
         <item name="android:windowBackground">@drawable/shape_dialog_background</item>
+    </style>
+
+    <style name="DialogShapeAppearance" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
     </style>
 
     <style name="DialogShape" parent="">

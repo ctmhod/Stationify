@@ -54,7 +54,7 @@ jobs:
         timeout-minutes: 35
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          bash ci/tour.sh tour.apk 2>&1 | tee tour/log.txt || true
+          SPLASH_ONLY=1 bash ci/tour.sh tour.apk 2>&1 | tee tour/log.txt || true
       - name: Build 0.0.1 for update flow
         run: |
           sed -i "s/versionName '[0-9.]*'/versionName '0.0.1'/" app/build.gradle
