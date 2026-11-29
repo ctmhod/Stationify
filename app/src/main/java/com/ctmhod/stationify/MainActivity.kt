@@ -54,6 +54,9 @@ class MainActivity: AppCompatActivity() {
         // set up views
         setContentView(R.layout.activity_main)
 
+        // remove update files left over from an earlier in-app update
+        com.ctmhod.stationify.helpers.AppUpdateHelper.cleanupInstalled(applicationContext)
+
         // create .nomedia file - if not yet existing
         FileHelper.createNomediaFile(getExternalFilesDir(null))
 
