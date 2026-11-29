@@ -44,6 +44,7 @@ adb shell input keyevent 82 || true
 adb install -r "$1"
 adb shell pm grant com.ctmhod.stationify android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 relaunch
+adb logcat -d -b crash | head -60 > tour/crash.txt; cat tour/crash.txt
 shot home-empty
 # ---------- search ----------
 tap search_box_card 2
