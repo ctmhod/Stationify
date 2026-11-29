@@ -104,7 +104,7 @@ object AppUpdateHelper {
 
     val isDownloading: Boolean get() = job?.isActive == true
 
-    private fun updatesDir(context: Context): File = File(context.getExternalFilesDir(null), "updates").also { it.mkdirs() }
+    private fun updatesDir(context: Context): File = File(context.cacheDir, "updates").also { it.mkdirs() }
 
     private fun apkFile(context: Context, version: String): File = File(updatesDir(context), "Stationify-$version.apk")
 
@@ -117,6 +117,8 @@ object AppUpdateHelper {
        A newer, complete file stays so a pending install can still continue. */
     fun cleanupInstalled(context: Context) {
         if (isDownloading) return
+        // Older versions saved the update in the app's external files folder: remove what they left there
+        File(context.getExternalFilesDir(null), "updates").deleteRecursively()
         val installed: String = BuildConfig.VERSION_NAME
         updatesDir(context).listFiles()?.forEach { f ->
             val v: String? = Regex("^Stationify-(.+)\\.apk$").find(f.name)?.groupValues?.get(1)

@@ -74,8 +74,8 @@ tap_text "Check for updates"
 sleep 10
 shot "11-$1.png"
 if [ "$1" = "update-available" ]; then
-  UPD=/sdcard/Android/data/com.ctmhod.stationify/files/updates
-  list_updates() { adb shell "ls -la $UPD 2>&1 || su 0 ls -la $UPD 2>&1" | tr -d '\r'; }
+  # the update now lives in the app cache: cache/updates (debug build, so run-as works)
+  list_updates() { adb shell "run-as com.ctmhod.stationify ls -la cache/updates 2>&1" | tr -d '\r'; }
   # cancel-then-retry: Download, cancel with Back (on CI the download finishes at once), check again: must reuse the file, show one screen, no second copy
   tap_text "Download"
   for i in $(seq 1 20); do
