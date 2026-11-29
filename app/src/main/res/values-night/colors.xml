@@ -40,4 +40,8 @@
     <color name="station_placeholder_bg">#ff262629</color>
     <color name="station_placeholder_fg">#fff2f2f4</color>
     <color name="player_sheet_card">#ff38383d</color>
+    <color name="switch_thumb_on">#ff0a0a0c</color>
+    <color name="switch_track_on">#ffffffff</color>
+    <color name="switch_thumb_off">#ff8e8e96</color>
+    <color name="switch_track_off">#ff48484f</color>
 </resources>
