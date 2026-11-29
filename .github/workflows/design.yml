@@ -1,0 +1,77 @@
+name: Design
+on:
+  push:
+    branches: [design]
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      SKIP_JDK_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            11
+      - uses: gradle/gradle-build-action@v2
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install emulator and system image
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          sdkmanager --install "platform-tools" "emulator" "system-images;android-31;default;x86_64"
+      - name: Boot emulator
+        timeout-minutes: 12
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          mkdir -p "$HOME/.android/avd/test.avd"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/.android/avd/test.avd\npath.rel=avd/test.avd\ntarget=android-31\n' "$HOME" > "$HOME/.android/avd/test.ini"
+          echo "QXZkSWQ9dGVzdApQbGF5U3RvcmUuZW5hYmxlZD1mYWxzZQphYmkudHlwZT14ODZfNjQKYXZkLmluaS5kaXNwbGF5bmFtZT10ZXN0CmF2ZC5pbmkuZW5jb2Rpbmc9VVRGLTgKZGlzay5kYXRhUGFydGl0aW9uLnNpemU9NEcKZmFzdGJvb3QuZm9yY2VDb2xkQm9vdD15ZXMKaHcuYWNjZWxlcm9tZXRlcj15ZXMKaHcuYXVkaW9JbnB1dD15ZXMKaHcuYmF0dGVyeT15ZXMKaHcuY2FtZXJhLmJhY2s9ZW11bGF0ZWQKaHcuY2FtZXJhLmZyb250PWVtdWxhdGVkCmh3LmNwdS5hcmNoPXg4Nl82NApody5jcHUubmNvcmU9Mgpody5ncHM9eWVzCmh3LmdwdS5lbmFibGVkPXllcwpody5ncHUubW9kZT1zd2lmdHNoYWRlcl9pbmRpcmVjdApody5rZXlib2FyZD15ZXMKaHcubGNkLmRlbnNpdHk9NDgwCmh3LmxjZC5oZWlnaHQ9MTkyMApody5sY2Qud2lkdGg9MTA4MApody5tYWluS2V5cz1ubwpody5yYW1TaXplPTIwNDgKaHcuc2RDYXJkPW5vCmh3LnNlbnNvcnMub3JpZW50YXRpb249eWVzCmh3LnNlbnNvcnMucHJveGltaXR5PXllcwppbWFnZS5zeXNkaXIuMT1zeXN0ZW0taW1hZ2VzL2FuZHJvaWQtMzEvZGVmYXVsdC94ODZfNjQvCnJ1bnRpbWUubmV0d29yay5sYXRlbmN5PW5vbmUKcnVudGltZS5uZXR3b3JrLnNwZWVkPWZ1bGwKc2hvd0RldmljZUZyYW1lPW5vCnNraW4uZHluYW1pYz15ZXMKc2tpbi5uYW1lPTEwODB4MTkyMApza2luLnBhdGg9X25vX3NraW4KdGFnLmRpc3BsYXk9RGVmYXVsdAp0YWcuaWQ9ZGVmYXVsdAp2bS5oZWFwU2l6ZT0yNTYK" | base64 -d > "$HOME/.android/avd/test.avd/config.ini"
+          emulator -avd test -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect &
+          adb wait-for-device
+          for i in $(seq 1 120); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
+            sleep 5
+          done
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+      - name: Build debug APK
+        run: |
+          bash ./gradlew assembleDebug
+          ls app/build/outputs/apk/debug/
+          cp app/build/outputs/apk/debug/app-x86_64-debug.apk tour.apk
+      - name: Tour
+        timeout-minutes: 35
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          bash ci/tour.sh tour.apk 2>&1 | tee tour/log.txt || true
+      - name: Build 0.0.1 for update flow
+        run: |
+          sed -i "s/versionName '[0-9.]*'/versionName '0.0.1'/" app/build.gradle
+          bash ./gradlew assembleDebug
+      - name: Update flow tour
+        timeout-minutes: 10
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb uninstall com.ctmhod.stationify >/dev/null 2>&1 || true
+          adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          bash ci/qa-update-flow.sh update-available 2>&1 | tail -80 || true
+          mkdir -p tour; cp shots/* tour/ 2>/dev/null || true
+      - name: Stop emulator
+        if: always()
+        run: $ANDROID_HOME/platform-tools/adb -s emulator-5554 emu kill || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour
+          path: tour/

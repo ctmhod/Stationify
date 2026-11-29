@@ -53,4 +53,5 @@
     <color name="accent_violet">#111114</color> <!-- M3 primary accent -->
     <color name="station_placeholder_bg">#ffe9e9ed</color> <!-- violet tonal container -->
     <color name="station_placeholder_fg">#ff0e0e10</color> <!-- violet glyph -->
+    <color name="player_sheet_card">#ff1d1d21</color>
 </resources>
