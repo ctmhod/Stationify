@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="280dp"
-    android:height="190dp"
+    android:width="252dp"
+    android:height="171dp"
     android:viewportWidth="560"
     android:viewportHeight="380">
-    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M4,245L4,271a11,11 0 0,0 22,0L35,245z" />
+    <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M4,245L4,266.5a15.5,15.5 0 0,0 31,0L35,245z" />
     <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M56,245L56,294.5a15.5,15.5 0 0,0 31,0L87,245z" />
     <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M108,245L108,330.5a15.5,15.5 0 0,0 31,0L139,245z" />
     <path android:fillColor="@color/onboarding_wave_reflection" android:pathData="M160,245L160,302.5a15.5,15.5 0 0,0 31,0L191,245z" />
