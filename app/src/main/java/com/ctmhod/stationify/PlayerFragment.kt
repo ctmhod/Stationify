@@ -115,6 +115,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private lateinit var searchBoxCard: MaterialCardView
     private lateinit var searchBoxView: SearchView
     private var searchActive: Boolean = false
+    private var lastPlayButtonTapTime: Long = 0L
     private var pendingPlaybackAfterBatteryPrompt: Pair<String, Int>? = null
     private lateinit var searchResultsContainer: View
     private lateinit var searchProgress: ProgressBar
@@ -400,6 +401,10 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
     /* Overrides onPlayButtonTapped from CollectionAdapterListener */
     override fun onPlayButtonTapped(stationUuid: String, playbackState: Int) {
+        // ignore rapid repeat taps - the player state needs a moment to catch up, otherwise the button icon flip-flops
+        val now: Long = SystemClock.elapsedRealtime()
+        if (now - lastPlayButtonTapTime < Keys.PLAY_BUTTON_TAP_DEBOUNCE) return
+        lastPlayButtonTapTime = now
         when (playbackState) {
             // PLAYER STATE: PLAYING or BUFFERING
             PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING-> {
@@ -641,6 +646,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
             onboarding = layout.toggleOnboarding(activity as Context, collection.stations.size)
                 // get station
             station = CollectionHelper.getStation(collection, playerState.stationUuid)
+            // fallback: use first station, if the station from the player state is gone (e.g. removed while playing)
+            if (!station.isValid() && collection.stations.isNotEmpty()) station = collection.stations[0]
             // update player views
             layout.updatePlayerViews(activity as Context, station, playerState.playbackState)
             // handle start intent

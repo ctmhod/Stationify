@@ -19,6 +19,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
@@ -111,11 +112,12 @@ object UiHelper {
      */
     abstract class SwipeToDeleteCallback(context: Context): ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
 
-        private val deleteIcon = ContextCompat.getDrawable(context, R.drawable.ic_remove_circle_24dp)
+        private val deleteIcon = ContextCompat.getDrawable(context, R.drawable.ic_swipe_delete_24dp)
         private val intrinsicWidth: Int = deleteIcon?.intrinsicWidth ?: 0
         private val intrinsicHeight: Int = deleteIcon?.intrinsicHeight ?: 0
-        private val background: ColorDrawable = ColorDrawable()
+        private val backgroundPaint: Paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val backgroundColor = context.resources.getColor(R.color.list_card_delete_background, null)
+        private val cornerRadius: Float = context.resources.getDimension(R.dimen.list_card_corner_radius)
         private val clearPaint: Paint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 
         override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
@@ -142,17 +144,17 @@ object UiHelper {
                 return
             }
 
-            // draw red delete background
-            background.color = backgroundColor
-            background.setBounds(
-                    itemView.right + dX.toInt(),
-                    itemView.top,
-                    itemView.right,
-                    itemView.bottom
+            // draw a rounded delete tray that matches the shape of the station card
+            backgroundPaint.color = backgroundColor
+            val tray: RectF = RectF(
+                    itemView.left.toFloat(),
+                    itemView.top.toFloat(),
+                    itemView.right.toFloat(),
+                    itemView.bottom.toFloat()
             ) // left - top - right - bottom
-            background.draw(c)
+            c.drawRoundRect(tray, cornerRadius, cornerRadius, backgroundPaint)
 
-            // calculate position of delete icon
+            // calculate position of delete icon - pinned to the right edge of the tray
             val deleteIconTop = itemView.top + (itemHeight - intrinsicHeight) / 2
             val deleteIconMargin = (itemHeight - intrinsicHeight) / 2
             val deleteIconLeft = itemView.right - deleteIconMargin - intrinsicWidth

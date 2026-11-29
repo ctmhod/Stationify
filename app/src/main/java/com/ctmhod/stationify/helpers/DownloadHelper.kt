@@ -97,9 +97,17 @@ object DownloadHelper {
         val downloadResult: Uri? = downloadManager.getUriForDownloadedFile(downloadId)
         if (downloadResult == null) {
             val downloadErrorCode: Int = getDownloadError(downloadId)
-            val downloadErrorFileName: String = getDownloadFileName(downloadManager, downloadId)
-            Toast.makeText(context, "${context.getString(R.string.toastmessage_error_download_error)}: $downloadErrorFileName ($downloadErrorCode)", Toast.LENGTH_LONG).show()
-            LogHelper.w(TAG, "Download not successful: File name = $downloadErrorFileName Error code = $downloadErrorCode")
+            val remoteFileLocation: String = getRemoteFileLocation(downloadManager, downloadId)
+            // station images are optional - a missing or broken logo fails quietly and keeps the default icon
+            val isStationImage: Boolean = collection.stations.any { it.remoteImageLocation == remoteFileLocation }
+            if (isStationImage) {
+                LogHelper.w(TAG, "Station image download failed: URL = $remoteFileLocation Error code = $downloadErrorCode")
+                ErrorLog.record("Station image download failed ($downloadErrorCode): $remoteFileLocation")
+            } else {
+                val downloadErrorFileName: String = getDownloadFileName(downloadManager, downloadId)
+                Toast.makeText(context, "${context.getString(R.string.toastmessage_error_download_error)}: $downloadErrorFileName ($downloadErrorCode)", Toast.LENGTH_LONG).show()
+                LogHelper.w(TAG, "Download not successful: File name = $downloadErrorFileName Error code = $downloadErrorCode")
+            }
             removeFromActiveDownloads(arrayOf(downloadId), deleteDownload = true)
             return
         } else {

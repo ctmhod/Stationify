@@ -577,6 +577,16 @@ class PlayerService(): MediaBrowserServiceCompat() {
             val deferred: Deferred<Collection> = async(Dispatchers.Default) { FileHelper.readCollectionSuspended(context) }
             // wait for result and update collection
             collection = deferred.await()
+            // the currently loaded station was removed from the collection: stop playback and clear the media notification
+            if (station.isValid() && !CollectionHelper.getStation(collection, station.uuid).isValid()) {
+                LogHelper.i(TAG, "Currently loaded station is no longer in the collection. Stopping playback.")
+                station = Station()
+                playerState.stationUuid = String()
+                player.stop()
+                handlePlaybackChange(PlaybackStateCompat.STATE_STOPPED)
+                notificationHelper.hideNotification()
+                return@launch
+            }
             // special case: trigger metadata view update for stations that have no metadata
             if (playerState.playbackState == PlaybackState.STATE_PLAYING && station.name == getCurrentMetadata()) {
                 station = CollectionHelper.getStation(collection, station.uuid)

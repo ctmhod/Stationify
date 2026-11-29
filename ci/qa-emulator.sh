@@ -195,4 +195,117 @@ shot 08b-settings-bottom.png
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 
+# === v0.2.5 regression tests ===
+
+# helper: find view center by resource-id, prints "x y"
+find_xy() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  RID="$1" python3 - <<'PYEOF'
+import re, os
+rid = os.environ['RID']
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % rid, xml)
+if m:
+    print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
+PYEOF
+}
+
+# helper: print center of first node whose text matches
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  LABEL="$1" python3 - <<'PYEOF'
+import re, os
+label = os.environ['LABEL']
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(label), xml)
+if not m:
+    m = re.search(r'text="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(label), xml)
+if m:
+    print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
+PYEOF
+}
+
+# --- A) rapid play/stop taps: icon must follow the real state, no flip-flop ---
+playxy=$(find_xy player_play_button)
+echo "play button at: $playxy"
+if [ -n "$playxy" ]; then
+  for i in 1 2 3 4 5 6; do adb shell input tap $playxy; done
+  sleep 4
+  shot 09a-rapid-taps.png
+  echo "--- media session state after rapid taps ---"
+  adb shell dumpsys media_session | grep -i "state=PlaybackState" | head -3 || true
+  # resume playback for the next tests
+  adb shell input tap $playxy
+  sleep 8
+  shot 09b-resumed.png
+fi
+
+# --- B) station logo 404: must fail quietly, no toast, no stuck loading bar ---
+adb root >/dev/null 2>&1 || true
+sleep 2
+adb pull /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json /tmp/collection.json >/dev/null 2>&1 || true
+if [ -f /tmp/collection.json ]; then
+  python3 - <<'PYEOF'
+import json
+path = '/tmp/collection.json'
+data = json.load(open(path))
+for st in data.get('stations', []):
+    if not st.get('imageManuallySet'):
+        st['remoteImageLocation'] = 'https://www.example.com/images'
+json.dump(data, open(path, 'w'))
+print("injected 404 image url")
+PYEOF
+  adb push /tmp/collection.json /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json >/dev/null 2>&1 || echo "WARN: could not push collection.json"
+fi
+# open Settings and tap "Update Station Images", then confirm
+setxy=$(find_xy settings_button)
+[ -n "$setxy" ] && adb shell input tap $setxy
+sleep 4
+updxy=$(tap_text "Update Station Images")
+echo "update images row at: $updxy"
+[ -n "$updxy" ] && adb shell input tap $updxy
+sleep 3
+yesxy=$(tap_text "Update")
+echo "confirm button at: $yesxy"
+[ -n "$yesxy" ] && adb shell input tap $yesxy
+sleep 3
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+# wait for the download to fail, then check: no error toast, no loading bar, error log has entry
+sleep 20
+shot 10a-image-404-quiet.png
+echo "--- active downloads (want empty) ---"
+adb shell run-as com.ctmhod.stationify cat shared_prefs/com.ctmhod.stationify_preferences.xml 2>/dev/null | grep -i "active" || adb shell "cat /data/data/com.ctmhod.stationify/shared_prefs/*.xml 2>/dev/null | grep -i active" || true
+echo "--- error log tail ---"
+adb shell run-as com.ctmhod.stationify cat files/stationify-error.log 2>/dev/null | tail -5 || adb shell "tail -5 /data/data/com.ctmhod.stationify/files/stationify-error.log 2>/dev/null" || true
+
+# --- C) delete the playing station: playback must stop, notification must clear ---
+cardxy=$(find_xy station_name)
+echo "card at: $cardxy"
+if [ -n "$cardxy" ]; then
+  cy=$(echo $cardxy | cut -d' ' -f2)
+  # slow partial swipe: capture the swipe-delete state
+  adb shell input swipe 1000 $cy 620 $cy 2500 &
+  SWIPE_BG=$!
+  sleep 1
+  shot 11a-swipe-delete-state.png
+  wait $SWIPE_BG || true
+  sleep 2
+  # full fast swipe to delete
+  adb shell input swipe 1000 $cy 200 $cy 300
+  sleep 3
+  shot 11b-delete-confirm.png
+  remxy=$(tap_text "Remove")
+  echo "remove button at: $remxy"
+  [ -n "$remxy" ] && adb shell input tap $remxy
+  sleep 5
+  shot 11c-after-delete.png
+  echo "--- media session after deleting playing station ---"
+  adb shell dumpsys media_session | grep -i "state=PlaybackState" | head -3 || true
+  echo "--- notifications still posted by the app (want 0) ---"
+  adb shell dumpsys notification | grep -c "com.ctmhod.stationify" || true
+fi
+
 echo "QA done"
