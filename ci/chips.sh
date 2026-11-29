@@ -66,8 +66,8 @@ adb shell cmd uimode night no
 adb shell svc wifi disable; adb shell svc data disable; sleep 3
 adb shell pm clear com.ctmhod.stationify; relaunch; shot start-offline; tap suggestion_chip_news 8; shot chip-offline
 adb shell svc wifi enable; adb shell svc data enable
-adb shell cmd uimode night no; relaunch
-tap settings_button 3
-taps "Contact developer" 1; shot settings-about
+sleep 5; adb shell cmd uimode night no; sleep 3; relaunch; sleep 3
+tap settings_button 4; shot settings-top
+taps "Contact developer" 2; shot settings-about
 back; back
 echo CHIPS DONE
