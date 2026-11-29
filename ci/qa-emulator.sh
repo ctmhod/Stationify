@@ -202,6 +202,9 @@ json.dump(data, open(path, 'w'))
 print("injected 404 image url")
 PYEOF
   adb push /tmp/collection.json /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json || echo "WARN: could not push collection.json"
+  # adb push runs as root on the emulator; hand the file back to the app or saveCollection crashes (EACCES)
+  owner=$(adb shell stat -c '%u:%g' /sdcard/Android/data/com.ctmhod.stationify/files)
+  adb shell chown "$owner" /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json
 else
   echo "WARN: could not pull collection.json"
 fi
