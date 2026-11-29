@@ -54,4 +54,8 @@
     <color name="station_placeholder_bg">#ffe9e9ed</color> <!-- violet tonal container -->
     <color name="station_placeholder_fg">#ff0e0e10</color> <!-- violet glyph -->
     <color name="player_sheet_card">#ff1d1d21</color>
+    <color name="switch_thumb_on">#ffffffff</color>
+    <color name="switch_track_on">#ff111113</color>
+    <color name="switch_thumb_off">#ffffffff</color>
+    <color name="switch_track_off">#ffc9c9ce</color>
 </resources>

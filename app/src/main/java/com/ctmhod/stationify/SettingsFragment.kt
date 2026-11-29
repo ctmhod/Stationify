@@ -161,7 +161,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
 
 
         // set up "Edit Stream Address" preference
-        val preferenceEnableEditingStreamUri: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context)
+        val preferenceEnableEditingStreamUri: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context).apply { widgetLayoutResource = R.layout.pref_widget_switch }
         preferenceEnableEditingStreamUri.title = getString(R.string.pref_edit_station_stream_title)
         preferenceEnableEditingStreamUri.setIcon(R.drawable.ic_music_note_24dp)
         preferenceEnableEditingStreamUri.key = Keys.PREF_EDIT_STREAMS_URIS
@@ -171,7 +171,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
 
 
         // set up "Edit Stations" preference
-        val preferenceEnableEditingGeneral: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context)
+        val preferenceEnableEditingGeneral: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context).apply { widgetLayoutResource = R.layout.pref_widget_switch }
         preferenceEnableEditingGeneral.title = getString(R.string.pref_edit_station_title)
         preferenceEnableEditingGeneral.setIcon(R.drawable.ic_edit_24dp)
         preferenceEnableEditingGeneral.key = Keys.PREF_EDIT_STATIONS
@@ -250,7 +250,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
 
 
         // set up "Resume playback on start" preference
-        val preferenceAutoResume: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context)
+        val preferenceAutoResume: SwitchPreferenceCompat = SwitchPreferenceCompat(activity as Context).apply { widgetLayoutResource = R.layout.pref_widget_switch }
         preferenceAutoResume.title = getString(R.string.pref_auto_resume_title)
         preferenceAutoResume.setIcon(R.drawable.ic_resume_24dp)
         preferenceAutoResume.key = Keys.PREF_AUTO_RESUME
