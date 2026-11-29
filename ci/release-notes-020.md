@@ -1,0 +1,16 @@
+## Stationify v0.2.0
+
+New look, rebuilt from scratch.
+
+- Black and white design with rounded cards, a pill search bar, new icons and a new player sheet. Theme follows the system by default.
+- New app icon.
+- Black launch screen showing only the app icon.
+- Proper switches in Settings.
+- New setting "Keep the station playing": checks the stream every 10 seconds, reconnects if it stalls, holds a Wi-Fi lock while playing, and pauses checks when there is no network. On by default.
+- Downloaded update files are cleaned up after install.
+
+### Tested (Android emulator, automated)
+Onboarding, search, settings and switches, theme dialog, update dialogs, player sheet, keep-alive reconnect after going offline, launch screen on Android 12 (light and dark).
+
+### Not tested
+Audio playback, real stream drops on a physical phone, Wi-Fi lock effect, battery use, the final install tap on the update, Android 10/11 launch screen, physical devices.
