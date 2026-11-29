@@ -6,91 +6,220 @@
     android:layout_height="wrap_content"
     android:visibility="visible">
 
+    <ImageView
+        android:id="@+id/onboarding_waves"
+        android:layout_width="280dp"
+        android:layout_height="190dp"
+        android:layout_marginTop="102dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_onboarding_waves" />
+
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/onboarding_headline"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="40dp"
-        android:layout_marginTop="80dp"
+        android:layout_marginTop="14dp"
         android:layout_marginEnd="40dp"
-        android:text="@string/onboarding_app_get_started"
-        android:textAlignment="center"
+        android:text="@string/onboarding_nothing_playing"
         android:gravity="center"
-        android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+        android:textAlignment="center"
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
         android:textStyle="bold"
         android:textColor="@color/text_default"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@+id/onboarding_waves" />
 
-    <ImageView
-        android:id="@+id/arrow_left"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:layout_marginEnd="32dp"
-        app:layout_constraintBottom_toBottomOf="@+id/onboarding_headline"
-        app:layout_constraintEnd_toStartOf="@+id/onboarding_headline"
-        app:layout_constraintTop_toTopOf="@+id/onboarding_headline"
-        app:srcCompat="@drawable/ic_arrow_upward_24dp" />
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/onboarding_step_1"
+        android:layout_width="0dp"
+        android:layout_height="81dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="36dp"
+        android:layout_marginEnd="20dp"
+        app:cardBackgroundColor="@color/list_card_background"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/onboarding_headline">
 
-    <ImageView
-        android:id="@+id/arrow_right"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:layout_marginStart="32dp"
-        app:layout_constraintBottom_toBottomOf="@+id/onboarding_headline"
-        app:layout_constraintStart_toEndOf="@+id/onboarding_headline"
-        app:layout_constraintTop_toTopOf="@+id/onboarding_headline"
-        app:srcCompat="@drawable/ic_arrow_upward_24dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
-    <ImageView
-        android:id="@+id/app_icon"
-        android:layout_width="104dp"
-        android:layout_height="104dp"
-        android:layout_marginTop="40dp"
-        android:contentDescription="@string/descr_app_icon"
-        app:layout_constraintEnd_toEndOf="@+id/onboarding_headline"
-        app:layout_constraintStart_toStartOf="@+id/onboarding_headline"
-        app:layout_constraintTop_toBottomOf="@+id/onboarding_headline"
-        app:srcCompat="@mipmap/ic_launcher" />
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/shape_onboarding_step"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="@color/list_card_mark_starred_star"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/app_name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:layout_marginTop="16dp"
-        android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
-        android:textColor="@color/text_default"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="@+id/app_icon"
-        app:layout_constraintStart_toStartOf="@+id/app_icon"
-        app:layout_constraintTop_toBottomOf="@+id/app_icon" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/app_description"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:text="@string/onboarding_app_description"
-        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-        android:textColor="@color/text_lightweight"
-        app:layout_constraintEnd_toEndOf="@+id/app_name"
-        app:layout_constraintStart_toStartOf="@+id/app_name"
-        app:layout_constraintTop_toBottomOf="@+id/app_name" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onboarding_step_1_title"
+                    android:textColor="@color/text_default"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/onboarding_step_1_text"
+                    android:textColor="@color/text_lightweight"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/onboarding_step_2"
+        android:layout_width="0dp"
+        android:layout_height="81dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="20dp"
+        app:cardBackgroundColor="@color/list_card_background"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/onboarding_step_1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/shape_onboarding_step"
+                android:gravity="center"
+                android:text="2"
+                android:textColor="@color/list_card_mark_starred_star"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onboarding_step_2_title"
+                    android:textColor="@color/text_default"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/onboarding_step_2_text"
+                    android:textColor="@color/text_lightweight"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/onboarding_step_3"
+        android:layout_width="0dp"
+        android:layout_height="81dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="20dp"
+        app:cardBackgroundColor="@color/list_card_background"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/onboarding_step_2">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/shape_onboarding_step"
+                android:gravity="center"
+                android:text="3"
+                android:textColor="@color/list_card_mark_starred_star"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onboarding_step_3_title"
+                    android:textColor="@color/text_default"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/onboarding_step_3_text"
+                    android:textColor="@color/text_lightweight"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <ProgressBar
         android:id="@+id/progress_indicator"
         style="?android:attr/progressBarStyle"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:layout_marginTop="42dp"
-        app:layout_constraintEnd_toEndOf="@+id/app_description"
-        app:layout_constraintStart_toStartOf="@+id/app_description"
-        app:layout_constraintTop_toBottomOf="@+id/app_description" />
+        android:layout_marginTop="24dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/onboarding_step_3" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/import_running_text"
@@ -103,16 +232,11 @@
         app:layout_constraintStart_toStartOf="@+id/progress_indicator"
         app:layout_constraintTop_toBottomOf="@+id/progress_indicator" />
 
-
-    <!-- Constraintlayout View Groups -->
-
     <androidx.constraintlayout.widget.Group
         android:id="@+id/onboarding_import_views"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="invisible"
         app:constraint_referenced_ids="progress_indicator,import_running_text" />
-
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>
