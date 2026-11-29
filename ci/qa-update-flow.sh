@@ -77,7 +77,15 @@ if [ "$1" = "update-available" ]; then
   # the update now lives in the app cache: cache/updates (debug build, so run-as works)
   list_updates() { adb shell "run-as com.ctmhod.stationify ls -la cache/updates 2>&1" | tr -d '\r'; }
   # cancel-then-retry: Download, cancel with Back (on CI the download finishes at once), check again: must reuse the file, show one screen, no second copy
-  tap_text "Download"
+  # the update check can fail on flaky CI networking ("Update check failed" dialog) - retry once
+  if ! tap_text "Download"; then
+    tap_text "OK" || adb shell input keyevent 4
+    sleep 3
+    tap_text "Check updates"
+    sleep 10
+    shot "11c-$1-retry.png"
+    tap_text "Download"
+  fi
   for i in $(seq 1 20); do
     if dump_ui && grep -qi "Open Settings" /tmp/uiu.xml; then break; fi
     sleep 3

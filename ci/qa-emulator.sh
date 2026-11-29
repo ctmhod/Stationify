@@ -201,6 +201,9 @@ for st in data.get('stations', []):
 json.dump(data, open(path, 'w'))
 print("injected 404 image url")
 PYEOF
+  # stop the app first so it cannot be mid-save when the file is replaced (race -> EACCES crash)
+  adb shell am force-stop com.ctmhod.stationify
+  sleep 2
   adb push /tmp/collection.json /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json || echo "WARN: could not push collection.json"
   # adb push creates the file shell/root-owned; the app then crashes on save (EACCES).
   # Hand it back to the app: FUSE rejects chown on /sdcard, so restart adbd as root and
