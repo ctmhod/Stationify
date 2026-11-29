@@ -256,7 +256,16 @@ adb shell run-as com.ctmhod.stationify cat files/stationify-error.log 2>/dev/nul
 echo "--- C) delete playing station ---"
 adb shell am start -n com.ctmhod.stationify/.MainActivity
 sleep 4
-cardxy=$(find_xy station_name)
+# section B leaves the app on Settings; back out to home, re-foregrounding if BACK exits the app
+cardxy=""
+for i in 1 2 3 4; do
+  cardxy=$(find_xy station_name)
+  [ -n "$cardxy" ] && break
+  adb shell input keyevent 4
+  sleep 2
+  adb shell am start -n com.ctmhod.stationify/.MainActivity >/dev/null 2>&1
+  sleep 3
+done
 echo "card at: $cardxy"
 if [ -n "$cardxy" ]; then
   cy=$(echo $cardxy | cut -d' ' -f2)
