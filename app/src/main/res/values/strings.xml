@@ -252,4 +252,5 @@
     <string name="dialog_update_install_permission_message">To install the update, allow Stationify to install other apps. Open Settings?</string>
     <string name="dialog_update_open_settings">Open Settings</string>
     <string name="onboarding_suggestions_headline">Popular searches</string>
+    <string name="onboarding_tip">Tip: paste a stream link in the search box to add it.</string>
 </resources>
