@@ -227,24 +227,43 @@ if m:
 PYEOF
 }
 
+session_state() {
+  adb shell dumpsys media_session 2>/dev/null | grep -o "state=PlaybackState {state=[0-9]*" | head -1 || true
+}
+
+# back out of any leftover overlay, then make sure the app is in the foreground
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell am start -n com.ctmhod.stationify/.MainActivity
+sleep 5
+
 # --- A) rapid play/stop taps: icon must follow the real state, no flip-flop ---
+echo "--- A) rapid taps ---"
+echo "session before A: $(session_state)"
+# ensure playback is running: tap the station card if not playing
+if [ "$(session_state)" != "state=PlaybackState {state=3" ]; then
+  cardxy=$(find_xy station_name)
+  echo "card at: $cardxy (tapping to start playback)"
+  [ -n "$cardxy" ] && adb shell input tap $cardxy
+  sleep 10
+fi
+echo "session before taps: $(session_state)"
 playxy=$(find_xy player_play_button)
 echo "play button at: $playxy"
 if [ -n "$playxy" ]; then
   for i in 1 2 3 4 5 6; do adb shell input tap $playxy; done
   sleep 4
   shot 09a-rapid-taps.png
-  echo "--- media session state after rapid taps ---"
-  adb shell dumpsys media_session | grep -i "state=PlaybackState" | head -3 || true
+  echo "session after rapid taps (want state=1 STOPPED): $(session_state)"
   # resume playback for the next tests
   adb shell input tap $playxy
   sleep 8
   shot 09b-resumed.png
+  echo "session after resume (want state=3 PLAYING): $(session_state)"
 fi
 
 # --- B) station logo 404: must fail quietly, no toast, no stuck loading bar ---
-adb root >/dev/null 2>&1 || true
-sleep 2
+echo "--- B) image 404 ---"
 adb pull /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json /tmp/collection.json >/dev/null 2>&1 || true
 if [ -f /tmp/collection.json ]; then
   python3 - <<'PYEOF'
@@ -257,39 +276,60 @@ for st in data.get('stations', []):
 json.dump(data, open(path, 'w'))
 print("injected 404 image url")
 PYEOF
-  adb push /tmp/collection.json /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json >/dev/null 2>&1 || echo "WARN: could not push collection.json"
+  adb push /tmp/collection.json /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json || echo "WARN: could not push collection.json"
+else
+  echo "WARN: could not pull collection.json"
 fi
-# open Settings and tap "Update Station Images", then confirm
+# open Settings and tap "Update Station Images" (scrolling until visible), then confirm
 setxy=$(find_xy settings_button)
+echo "settings button at: $setxy"
 [ -n "$setxy" ] && adb shell input tap $setxy
 sleep 4
-updxy=$(tap_text "Update Station Images")
+updxy=""
+for i in 1 2 3 4 5; do
+  updxy=$(tap_text "Update Station Images")
+  [ -n "$updxy" ] && break
+  adb shell input swipe 540 1200 540 600 400
+  sleep 2
+done
 echo "update images row at: $updxy"
 [ -n "$updxy" ] && adb shell input tap $updxy
 sleep 3
 yesxy=$(tap_text "Update")
 echo "confirm button at: $yesxy"
 [ -n "$yesxy" ] && adb shell input tap $yesxy
-sleep 3
+# back home and watch the download fail quietly
+sleep 2
 adb shell input keyevent KEYCODE_BACK
-sleep 3
-# wait for the download to fail, then check: no error toast, no loading bar, error log has entry
-sleep 20
+sleep 2
+adb shell am start -n com.ctmhod.stationify/.MainActivity
+sleep 4
 shot 10a-image-404-quiet.png
+sleep 16
+shot 10b-image-404-settled.png
 echo "--- active downloads (want empty) ---"
-adb shell run-as com.ctmhod.stationify cat shared_prefs/com.ctmhod.stationify_preferences.xml 2>/dev/null | grep -i "active" || adb shell "cat /data/data/com.ctmhod.stationify/shared_prefs/*.xml 2>/dev/null | grep -i active" || true
-echo "--- error log tail ---"
-adb shell run-as com.ctmhod.stationify cat files/stationify-error.log 2>/dev/null | tail -5 || adb shell "tail -5 /data/data/com.ctmhod.stationify/files/stationify-error.log 2>/dev/null" || true
+adb shell run-as com.ctmhod.stationify cat shared_prefs/com.ctmhod.stationify_preferences.xml 2>/dev/null | grep -i "active_downloads" || true
+echo "--- error log tail (want a Station image entry) ---"
+adb shell run-as com.ctmhod.stationify cat files/stationify-error.log 2>/dev/null | tail -6 || true
 
 # --- C) delete the playing station: playback must stop, notification must clear ---
+echo "--- C) delete playing station ---"
+adb shell am start -n com.ctmhod.stationify/.MainActivity
+sleep 4
 cardxy=$(find_xy station_name)
 echo "card at: $cardxy"
 if [ -n "$cardxy" ]; then
   cy=$(echo $cardxy | cut -d' ' -f2)
-  # slow partial swipe: capture the swipe-delete state
-  adb shell input swipe 1000 $cy 620 $cy 2500 &
+  # make sure it is playing before deletion
+  if [ "$(session_state)" != "state=PlaybackState {state=3" ]; then
+    adb shell input tap $cardxy
+    sleep 10
+  fi
+  echo "session before delete (want state=3): $(session_state)"
+  # slow partial swipe: capture the new swipe-delete look
+  adb shell input swipe 1000 $cy 600 $cy 3000 &
   SWIPE_BG=$!
-  sleep 1
+  sleep 2
   shot 11a-swipe-delete-state.png
   wait $SWIPE_BG || true
   sleep 2
@@ -300,12 +340,11 @@ if [ -n "$cardxy" ]; then
   remxy=$(tap_text "Remove")
   echo "remove button at: $remxy"
   [ -n "$remxy" ] && adb shell input tap $remxy
-  sleep 5
+  sleep 6
   shot 11c-after-delete.png
-  echo "--- media session after deleting playing station ---"
-  adb shell dumpsys media_session | grep -i "state=PlaybackState" | head -3 || true
-  echo "--- notifications still posted by the app (want 0) ---"
-  adb shell dumpsys notification | grep -c "com.ctmhod.stationify" || true
+  echo "session after deleting playing station (want state=1 or none): $(session_state)"
+  echo "notifications still posted by the app (want 0):"
+  adb shell dumpsys notification 2>/dev/null | grep -c "com.ctmhod.stationify" || true
 fi
 
 echo "QA done"
