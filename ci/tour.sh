@@ -80,7 +80,7 @@ tap station_name 6; shot battery-prompt
 tap "Allow" 8; shot playing
 # ---------- player sheet ----------
 tap player_station_name 3; shot player-expanded
-tap sheet_streaming_link_icon 2; shot player-copy-link
+tap sheet_streaming_link_headline 2; shot player-copy-link
 tap sleep_timer_start_button 3; shot player-sleep-timer-started
 tap sleep_timer_cancel_button 2; shot player-sleep-timer-cancelled
 tap sheet_previous_metadata_button 2; shot player-prev-metadata

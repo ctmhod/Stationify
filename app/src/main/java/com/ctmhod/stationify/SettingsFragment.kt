@@ -320,6 +320,7 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         screen.addPreference(preferenceCheckUpdates)
         screen.addPreference(preferenceReportIssue)
         screen.addPreference(preferenceContact)
+        for (i in 0 until screen.preferenceCount) { screen.getPreference(i).isSingleLineTitle = false }
         preferenceScreen = screen
     }
 

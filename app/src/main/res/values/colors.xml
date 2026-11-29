@@ -56,6 +56,6 @@
     <color name="player_sheet_card">#ff1d1d21</color>
     <color name="switch_thumb_on">#ffffffff</color>
     <color name="switch_track_on">#ff111113</color>
-    <color name="switch_thumb_off">#ffffffff</color>
-    <color name="switch_track_off">#ffc9c9ce</color>
+    <color name="switch_thumb_off">#ff8e8e96</color>
+    <color name="switch_track_off">#ffe2e2e6</color>
 </resources>
