@@ -69,6 +69,12 @@ object PreferencesHelper {
     }
 
 
+    /* Loads "keep the station playing" true or false - defaults to true */
+    fun loadKeepAlive(): Boolean {
+        return sharedPreferences.getBoolean(Keys.PREF_KEEP_ALIVE, true)
+    }
+
+
     /* Saves keepDebugLog true or false */
     fun saveKeepDebugLog(keepDebugLog: Boolean = false) {
         sharedPreferences.edit {

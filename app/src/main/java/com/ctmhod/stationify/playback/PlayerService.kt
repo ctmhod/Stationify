@@ -23,7 +23,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.audiofx.AudioEffect
 import android.media.session.PlaybackState
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.ResultReceiver
@@ -92,6 +96,10 @@ class PlayerService(): MediaBrowserServiceCompat() {
     private lateinit var sleepTimer: CountDownTimer
     private var sleepTimerTimeRemaining: Long = 0L
     private var playbackRestartCounter: Int = 0
+    private val watchdogHandler: Handler = Handler(Looper.getMainLooper())
+    private var watchdogLastPosition: Long = -1L
+    private var watchdogStallTicks: Int = 0
+    private var watchdogRunning: Boolean = false
 
     private val attributes = AudioAttributes.Builder()
             .setContentType(C.CONTENT_TYPE_MUSIC)
@@ -200,6 +208,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
             isActive = false
             release()
         }
+        stopWatchdog()
         // release player
         player.removeAnalyticsListener(analyticsListener)
         player.removeListener(playerListener)
@@ -297,6 +306,68 @@ class PlayerService(): MediaBrowserServiceCompat() {
         } else {
             updateMetadata(null)
         }
+    }
+
+
+    /* "Keep the station playing": checks the stream every 10 seconds while the user wants playback */
+    private val watchdogRunnable: Runnable = object : Runnable {
+        override fun run() {
+            watchdogRunning = false
+            if (!PreferencesHelper.loadKeepAlive() || !player.playWhenReady || !station.isValid() || player.mediaItemCount == 0) {
+                stopWatchdog()
+                return
+            }
+            if (isNetworkAvailable()) {
+                val state: Int = player.playbackState
+                val position: Long = player.currentPosition
+                val stuck: Boolean = when (state) {
+                    Player.STATE_IDLE, Player.STATE_ENDED -> true
+                    Player.STATE_BUFFERING -> true
+                    else -> position == watchdogLastPosition
+                }
+                watchdogLastPosition = position
+                if (stuck) { watchdogStallTicks++ } else { watchdogStallTicks = 0 }
+                // idle and ended are final; buffering and a frozen position get one more tick
+                if (state == Player.STATE_IDLE || state == Player.STATE_ENDED || watchdogStallTicks >= 2) {
+                    LogHelper.w(TAG, "Stream stalled (state $state). Reconnecting.")
+                    watchdogStallTicks = 0
+                    watchdogLastPosition = -1L
+                    preparePlayer(true)
+                }
+            } else {
+                // no network: pause the checks, reconnect once it is back
+                watchdogStallTicks = 0
+                watchdogLastPosition = -1L
+                if (player.playbackState != Player.STATE_IDLE) {
+                    // keep the player as it is, the next tick with network decides
+                }
+            }
+            startWatchdog()
+        }
+    }
+
+
+    private fun startWatchdog() {
+        if (watchdogRunning || !PreferencesHelper.loadKeepAlive()) return
+        watchdogRunning = true
+        player.setWakeMode(C.WAKE_MODE_NETWORK)
+        watchdogHandler.postDelayed(watchdogRunnable, Keys.KEEP_ALIVE_INTERVAL_MS)
+    }
+
+
+    private fun stopWatchdog() {
+        watchdogRunning = false
+        watchdogHandler.removeCallbacks(watchdogRunnable)
+        watchdogStallTicks = 0
+        watchdogLastPosition = -1L
+        player.setWakeMode(C.WAKE_MODE_NONE)
+    }
+
+
+    private fun isNetworkAvailable(): Boolean {
+        val cm: ConnectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val caps: NetworkCapabilities = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
 
@@ -554,6 +625,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             super.onPlayWhenReadyChanged(playWhenReady, reason)
+            if (playWhenReady) startWatchdog() else stopWatchdog()
             if (!playWhenReady) {
                 // detect dismiss action
                 if (player.mediaItemCount == 0) {
