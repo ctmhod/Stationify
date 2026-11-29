@@ -44,6 +44,16 @@ sleep 8
 adb shell input keyevent 82 || true
 adb install -r "$1"
 adb shell pm grant com.ctmhod.stationify android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+adb shell am force-stop com.ctmhod.stationify; sleep 2
+adb shell am start -n com.ctmhod.stationify/.MainActivity >/dev/null; sleep 0.4
+shot splash-launch-light
+sleep 8
+adb shell cmd uimode night yes; sleep 2
+adb shell am force-stop com.ctmhod.stationify; sleep 2
+adb shell am start -n com.ctmhod.stationify/.MainActivity >/dev/null; sleep 0.4
+shot splash-launch-dark
+sleep 8
+adb shell cmd uimode night no; sleep 2
 relaunch
 adb logcat -d -b crash | head -60 > tour/crash.txt; cat tour/crash.txt
 shot home-empty
