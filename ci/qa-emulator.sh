@@ -202,9 +202,14 @@ json.dump(data, open(path, 'w'))
 print("injected 404 image url")
 PYEOF
   adb push /tmp/collection.json /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json || echo "WARN: could not push collection.json"
-  # adb push runs as root on the emulator; hand the file back to the app or saveCollection crashes (EACCES)
-  owner=$(adb shell stat -c '%u:%g' /sdcard/Android/data/com.ctmhod.stationify/files)
-  adb shell chown "$owner" /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json
+  # adb push runs as root on the emulator; hand the file back to the app or saveCollection crashes (EACCES).
+  # chown on the FUSE /sdcard path is rejected even for root, so chown the lower ext4 path.
+  owner=$(adb shell stat -c '%u:%g' /sdcard/Android/data/com.ctmhod.stationify/files | tr -d '\r')
+  adb shell chown "$owner" /data/media/0/Android/data/com.ctmhod.stationify/files/collection/collection.json     || adb shell run-as com.ctmhod.stationify cp /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json.fixed     || echo "WARN: could not restore collection.json ownership"
+  if adb shell ls /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json.fixed >/dev/null 2>&1; then
+    adb shell run-as com.ctmhod.stationify mv /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json.fixed /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json
+  fi
+  adb shell ls -l /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json
 else
   echo "WARN: could not pull collection.json"
 fi
