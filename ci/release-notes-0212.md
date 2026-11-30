@@ -1,0 +1,1 @@
+- Changed: the "up to date" message in Check updates now just says "You are on the latest version", with no version number
