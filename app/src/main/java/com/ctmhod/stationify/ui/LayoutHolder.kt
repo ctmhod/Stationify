@@ -67,6 +67,8 @@ data class LayoutHolder(var rootView: View) {
     var sheetSleepTimerCancelButtonView: ImageView
     private var sheetSleepTimerRemainingTimeView: TextView
     private var onboardingLayout: ConstraintLayout
+    private var onboardingWaves: View
+    private var onboardingStepCards: List<View>
     private var onboardingImportViews: Group
     private var bottomSheetBehavior: BottomSheetBehavior<ConstraintLayout>
     private var metadataHistory: MutableList<String>
@@ -96,6 +98,8 @@ data class LayoutHolder(var rootView: View) {
         sheetSleepTimerCancelButtonView = rootView.findViewById(R.id.sleep_timer_cancel_button)
         sheetSleepTimerRemainingTimeView = rootView.findViewById(R.id.sleep_timer_remaining_time)
         onboardingLayout = rootView.findViewById(R.id.onboarding_layout)
+        onboardingWaves = rootView.findViewById(R.id.onboarding_waves)
+        onboardingStepCards = listOf(R.id.onboarding_step_1, R.id.onboarding_step_2, R.id.onboarding_step_3).map { rootView.findViewById<View>(it) }
         onboardingImportViews = rootView.findViewById(R.id.onboarding_import_views)
         bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet)
         metadataHistory = PreferencesHelper.loadMetadataHistory()
@@ -284,6 +288,15 @@ data class LayoutHolder(var rootView: View) {
         }
     }
 
+
+
+    /* Search mode for the empty home: hide the step cards and center the waves + headline in the space left above the keyboard */
+    fun setOnboardingSearchMode(searchActive: Boolean) {
+        onboardingStepCards.forEach { it.isGone = searchActive }
+        val layoutParams: ConstraintLayout.LayoutParams = onboardingWaves.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.verticalBias = if (searchActive) 0.5f else 0.4f
+        onboardingWaves.layoutParams = layoutParams
+    }
 
 
     /* Initiates the rotation animation of the play button  */

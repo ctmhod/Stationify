@@ -312,6 +312,11 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
         radioBrowserSearch = RadioBrowserSearch(this as RadioBrowserSearch.RadioBrowserSearchListener)
 
+        // while the search box is focused (keyboard open) on the empty home, show only the centered waves + headline
+        searchBoxView.setOnQueryTextFocusChangeListener { _, hasFocus ->
+            if (onboarding) layout.setOnboardingSearchMode(hasFocus)
+        }
+
         searchBoxView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 runStationSearch(query)
@@ -661,6 +666,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
             playerState = PreferencesHelper.loadPlayerState()
             // toggle onboarding layout
             onboarding = layout.toggleOnboarding(activity as Context, collection.stations.size)
+            // re-apply the search-mode view state (focused search box = centered waves without step cards)
+            if (onboarding) layout.setOnboardingSearchMode(searchBoxView.hasFocus())
                 // get station
             station = CollectionHelper.getStation(collection, playerState.stationUuid)
             // fallback: use first station, if the station from the player state is gone (e.g. removed while playing)
