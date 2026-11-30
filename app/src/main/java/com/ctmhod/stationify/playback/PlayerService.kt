@@ -298,6 +298,8 @@ class PlayerService(): MediaBrowserServiceCompat() {
     private fun handlePlaybackChange(playbackState: Int) {
         // reset restart counter
         playbackRestartCounter = 0
+        // read the newest collection from disk first - the in-memory copy can be stale (e.g. right after a station was added), and saving the stale copy would wipe the change
+        collection = FileHelper.readCollection(this)
         // save collection state and player state
         collection = CollectionHelper.savePlaybackState(this, collection, station, playbackState)
         updatePlayerState(station, playbackState)
