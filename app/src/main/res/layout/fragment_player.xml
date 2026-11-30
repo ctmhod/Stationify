@@ -7,14 +7,6 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <android.widget.ProgressBar
-        android:id="@+id/download_progress_indicator"
-        android:indeterminate="true"
-        android:layout_height="wrap_content"
-        android:layout_width="match_parent"
-        android:visibility="gone"
-        style="?android:attr/progressBarStyleHorizontal" />
-
     <FrameLayout
         android:id="@+id/player_content_frame"
         android:layout_width="match_parent"
