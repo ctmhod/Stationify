@@ -1,0 +1,3 @@
+- Fixed: reopening the app or coming back from Settings no longer cuts and restarts the playing station
+- Fixed: stopping playback now sticks - the station no longer restarts by itself a few seconds later
+- The play/stop button now reacts immediately when tapped and shows the stop symbol while the stream connects
