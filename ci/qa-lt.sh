@@ -13,8 +13,9 @@ l=sys.argv[1].lower(); x=open('/tmp/u.xml',encoding='utf-8',errors='ignore').rea
 for tag in re.findall(r'<node[^>]*>',x):
     b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',tag)
     if not b: continue
-    t=re.search(r'text="([^"]*)"',tag)
-    if t and l in t.group(1).lower(): m.append((len(t.group(1)),(int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2))
+    for a in ('text','content-desc'):
+        t=re.search(a+r'="([^"]*)"',tag)
+        if t and l in t.group(1).lower(): m.append((len(t.group(1)),(int(b.group(1))+int(b.group(3)))//2,(int(b.group(2))+int(b.group(4)))//2)); break
 m.sort()
 if m: print(m[0][1],m[0][2])
 PY
