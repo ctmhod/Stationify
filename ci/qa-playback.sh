@@ -123,11 +123,18 @@ pb=$(find_xy player_play_button); log "sheet play button at: $pb"
 [ -n "$pb" ] && adb shell input tap $pb   # stop
 sleep 3
 shot 20-stopped.png
+# the stop must STICK: the keep-alive watchdog used to restart the stream ~10s after a manual stop
+adb logcat -c
+sleep 12
+if adb logcat -d | grep -q "Preparing player fresh"; then log "FAIL playback restarted by itself after a manual stop"; else log "PASS stop sticks (no auto-restart)"; fi
+st3=$(session_state)
+case "$st3" in 3\ *|2\ *) log "FAIL still/again playing 15s after stop ($st3)" ;; *) log "PASS still stopped 15s after stop ($st3)" ;; esac
+shot 20b-still-stopped.png
 # start again via the station card (sheet hides on stop): tap the card area
 card=$(adb shell uiautomator dump /sdcard/c.xml >/dev/null 2>&1; adb pull /sdcard/c.xml /tmp/c.xml >/dev/null 2>&1; python3 - <<'PYEOF'
 import re
 xml = open('/tmp/c.xml', encoding='utf-8', errors='ignore').read()
-m = re.search(r'resource-id="com\.ctmhod\.stationify:id/station_card_layout"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/station_card"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
 if m:
     print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
 PYEOF
