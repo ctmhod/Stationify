@@ -21,7 +21,6 @@ import android.app.Activity.RESULT_OK
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.Uri
@@ -87,7 +86,6 @@ import kotlin.coroutines.CoroutineContext
  * PlayerFragment class
  */
 class PlayerFragment: Fragment(), CoroutineScope,
-        SharedPreferences.OnSharedPreferenceChangeListener,
         RadioBrowserResultAdapter.RadioBrowserResultAdapterListener,
         RadioBrowserSearch.RadioBrowserSearchListener,
         CollectionAdapter.CollectionAdapterListener,
@@ -224,10 +222,6 @@ class PlayerFragment: Fragment(), CoroutineScope,
         // setup ui
         setupPlayer()
         setupList()
-        // start watching for changes in shared preferences
-        PreferencesHelper.registerPreferenceChangeListener(this as SharedPreferences.OnSharedPreferenceChangeListener)
-        // toggle download progress indicator
-        layout.toggleDownloadProgressIndicator()
         // continue playback that was waiting for the battery permission prompt
         val pendingPlayback: Pair<String, Int>? = pendingPlaybackAfterBatteryPrompt
         if (pendingPlayback != null) {
@@ -244,8 +238,6 @@ class PlayerFragment: Fragment(), CoroutineScope,
         PreferencesHelper.savePlayerState(playerState)
         // stop receiving playback progress updates
         handler.removeCallbacks(periodicProgressUpdateRequestRunnable)
-        // stop watching for changes in shared preferences
-        PreferencesHelper.unregisterPreferenceChangeListener(this as SharedPreferences.OnSharedPreferenceChangeListener)
 
     }
 
@@ -287,12 +279,6 @@ class PlayerFragment: Fragment(), CoroutineScope,
     }
 
 
-    /* Overrides onSharedPreferenceChanged from OnSharedPreferenceChangeListener */
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (key == Keys.PREF_ACTIVE_DOWNLOADS) {
-            layout.toggleDownloadProgressIndicator()
-        }
-    }
 
 
     /* Sets up the always-visible station search box and its result list */

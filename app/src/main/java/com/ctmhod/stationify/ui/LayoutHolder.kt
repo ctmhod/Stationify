@@ -51,7 +51,6 @@ data class LayoutHolder(var rootView: View) {
     var bottomSheet: ConstraintLayout
     //private var sheetMetadataViews: Group
     var sleepTimerRunningViews: Group
-    private var downloadProgressIndicator: ProgressBar
     private var stationImageView: ImageView
     private var stationNameView: TextView
     private var metadataView: TextView
@@ -82,7 +81,6 @@ data class LayoutHolder(var rootView: View) {
         bottomSheet = rootView.findViewById(R.id.bottom_sheet)
         //sheetMetadataViews = rootView.findViewById(R.id.sheet_metadata_views)
         sleepTimerRunningViews = rootView.findViewById(R.id.sleep_timer_running_views)
-        downloadProgressIndicator = rootView.findViewById(R.id.download_progress_indicator)
         stationImageView = rootView.findViewById(R.id.station_icon)
         stationNameView = rootView.findViewById(R.id.player_station_name)
         metadataView = rootView.findViewById(R.id.player_station_metadata)
@@ -266,10 +264,6 @@ data class LayoutHolder(var rootView: View) {
 //    }
 
 
-    /* Toggles visibility of the download progress indicator: shown only while DownloadManager still has an active (pending, running or paused) download; stale IDs left by cancelled or missed-callback downloads are pruned */
-    fun toggleDownloadProgressIndicator() {
-        downloadProgressIndicator.isVisible = DownloadHelper.hasActiveDownloads(downloadProgressIndicator.context)
-    }
 
 
     /* Toggles visibility of the onboarding screen */
