@@ -88,19 +88,6 @@
         app:layout_constraintTop_toTopOf="@+id/station_icon"
         app:srcCompat="@drawable/ic_player_play_symbol_36dp" />
 
-<ProgressBar
-        android:id="@+id/player_buffering_indicator"
-        style="?android:attr/progressBarStyle"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:layout_marginEnd="12dp"
-        android:indeterminateTint="@color/player_button_buffering"
-        android:indeterminateTintMode="src_in"
-        android:visibility="visible"
-        app:layout_constraintBottom_toBottomOf="@+id/station_icon"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/station_icon" />
-
     <View
         android:id="@+id/sheet_link_card"
         android:layout_width="0dp"

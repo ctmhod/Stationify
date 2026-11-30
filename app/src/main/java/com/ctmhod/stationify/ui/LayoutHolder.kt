@@ -19,8 +19,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.View
-import android.view.animation.Animation
-import android.view.animation.AnimationUtils
 import android.widget.*
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.Group
@@ -55,7 +53,6 @@ data class LayoutHolder(var rootView: View) {
     private var stationNameView: TextView
     private var metadataView: TextView
     var playButtonView: ImageButton
-    var bufferingIndicator: ProgressBar
     private var sheetStreamingLinkHeadline: TextView
     private var sheetStreamingLinkView: TextView
     private var sheetMetadataHistoryHeadline: TextView
@@ -85,7 +82,6 @@ data class LayoutHolder(var rootView: View) {
         stationNameView = rootView.findViewById(R.id.player_station_name)
         metadataView = rootView.findViewById(R.id.player_station_metadata)
         playButtonView = rootView.findViewById(R.id.player_play_button)
-        bufferingIndicator = rootView.findViewById(R.id.player_buffering_indicator)
         sheetStreamingLinkView = rootView.findViewById(R.id.sheet_streaming_link)
         sheetStreamingLinkHeadline = rootView.findViewById(R.id.sheet_streaming_link_headline)
         sheetMetadataHistoryHeadline = rootView.findViewById(R.id.sheet_metadata_headline)
@@ -151,13 +147,6 @@ data class LayoutHolder(var rootView: View) {
             metadataView.text = station.name
             sheetMetadataHistoryView.text = station.name
             sheetMetadataHistoryView.isSelected = true
-        }
-
-        // toggle buffering indicator
-        if (playbackState == PlaybackStateCompat.STATE_BUFFERING) {
-            bufferingIndicator.isVisible = true
-        } else {
-            bufferingIndicator.isVisible = false
         }
 
         // update name
@@ -290,22 +279,9 @@ data class LayoutHolder(var rootView: View) {
     }
 
 
-    /* Initiates the rotation animation of the play button  */
+    /* Flips the play button instantly - no rotation animation, no spinner: the icon must reflect the tap right away */
     fun animatePlaybackButtonStateTransition(context: Context, playbackState: Int) {
-        when (playbackState) {
-            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING -> {
-                val rotateClockwise = AnimationUtils.loadAnimation(context, R.anim.rotate_clockwise_slow)
-                rotateClockwise.setAnimationListener(createAnimationListener(playbackState))
-                playButtonView.startAnimation(rotateClockwise)
-            }
-
-            else -> {
-                val rotateCounterClockwise = AnimationUtils.loadAnimation(context, R.anim.rotate_counterclockwise_fast)
-                rotateCounterClockwise.setAnimationListener(createAnimationListener(playbackState))
-                playButtonView.startAnimation(rotateCounterClockwise)
-            }
-
-        }
+        togglePlayButton(playbackState)
     }
 
 
@@ -333,19 +309,6 @@ data class LayoutHolder(var rootView: View) {
             true
         } else {
             false
-        }
-    }
-
-
-    /* Creates AnimationListener for play button */
-    private fun createAnimationListener(playbackState: Int): Animation.AnimationListener {
-        return object : Animation.AnimationListener {
-            override fun onAnimationStart(animation: Animation) {}
-            override fun onAnimationEnd(animation: Animation) {
-                // set up button symbol and playback indicator afterwards
-                togglePlayButton(playbackState)
-            }
-            override fun onAnimationRepeat(animation: Animation) {}
         }
     }
 

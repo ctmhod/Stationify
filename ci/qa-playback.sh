@@ -86,9 +86,14 @@ for i in $(seq 1 12); do
   sleep 5
 done
 log "initial session: $st"
-if [ "$PLAYING" = "1" ]; then log "PASS playback started"; else shot 99-not-playing.png; log "FAIL playback not started ($st)"; adb logcat -d > "$OUT/logcat.txt"; log DONE; exit 0; fi
+if [ "$PLAYING" = "1" ]; then log "PASS search-pick started playback with no second tap"; else shot 99-not-playing.png; log "FAIL search-pick did not start playback without a second tap ($st)"; adb logcat -d > "$OUT/logcat.txt"; log DONE; exit 0; fi
 sleep 4
 shot 10-playing.png
+
+# === 0) no loading spinner on the play button (view removed) ===
+adb shell uiautomator dump /sdcard/sp.xml >/dev/null 2>&1 || true
+adb pull /sdcard/sp.xml /tmp/sp.xml >/dev/null 2>&1 || true
+if grep -q "player_buffering_indicator" /tmp/sp.xml; then log "FAIL buffering spinner still present on the play button"; else log "PASS no buffering spinner on the play button"; fi
 
 # === 1) background + reopen must not restart the stream ===
 adb shell input keyevent 3
@@ -121,11 +126,11 @@ fi
 # === 3) play button flips immediately on tap ===
 pb=$(find_xy player_play_button); log "sheet play button at: $pb"
 [ -n "$pb" ] && adb shell input tap $pb   # stop
-sleep 3
-shot 20-stopped.png
+sleep 1
+shot 20-stopped.png   # triangle must be back right after the stop tap
 # the stop must STICK: the keep-alive watchdog used to restart the stream ~10s after a manual stop
 adb logcat -c
-sleep 12
+sleep 14
 if adb logcat -d | grep -q "Preparing player fresh"; then log "FAIL playback restarted by itself after a manual stop"; else log "PASS stop sticks (no auto-restart)"; fi
 st3=$(session_state)
 case "$st3" in 3\ *|2\ *) log "FAIL still/again playing 15s after stop ($st3)" ;; *) log "PASS still stopped 15s after stop ($st3)" ;; esac
@@ -143,7 +148,14 @@ log "station card at: $card"
 [ -n "$card" ] && adb shell input tap $card
 sleep 1
 shot 21-right-after-play-tap.png   # button must already show the stop symbol
-sleep 10
+# no flicker: once buffering(2)/playing(3) is published, the session state must never fall back to stopped(1) while loading
+seen_live=0; flicker=0
+for i in $(seq 1 16); do
+  read fs fp <<<"$(session_state)"
+  case "$fs" in 2|3) seen_live=1 ;; *) [ "$seen_live" = "1" ] && flicker=1 ;; esac
+  sleep 1
+done
+if [ "$flicker" = "1" ]; then log "FAIL session state fell back to stopped while loading (button flicker)"; else log "PASS no state fallback while loading (flicker-free)"; fi
 shot 22-playing-again.png
 for i in $(seq 1 6); do
   st2=$(session_state)

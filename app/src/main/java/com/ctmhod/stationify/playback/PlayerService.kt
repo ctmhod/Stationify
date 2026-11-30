@@ -636,8 +636,10 @@ class PlayerService(): MediaBrowserServiceCompat() {
                 // active playback
                 handlePlaybackChange(PlaybackStateCompat.STATE_PLAYING)
             } else {
-                // not playing: still buffering after a reconnect, or stopped by user
-                if (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) {
+                // not playing: still on the way to playing (connecting, re-preparing, watchdog retry), or stopped by user.
+                // While playWhenReady is set, a transient IDLE (e.g. player.stop() during a station switch re-prepare)
+                // must NOT surface as STOPPED - that flipped the button back to play mid-load (visible flicker).
+                if (player.playWhenReady && (player.playbackState == Player.STATE_BUFFERING || player.playbackState == Player.STATE_IDLE)) {
                     handlePlaybackChange(PlaybackStateCompat.STATE_BUFFERING)
                 } else {
                     handlePlaybackChange(PlaybackStateCompat.STATE_STOPPED)
@@ -755,6 +757,12 @@ class PlayerService(): MediaBrowserServiceCompat() {
             }
             // get station and start playback
             station = CollectionHelper.getStation(collection, mediaId ?: String())
+            // the in-memory collection can be stale right after a station was added from search:
+            // re-read it from disk once, otherwise playback silently never starts until a second tap
+            if (mediaId != null && station.uuid != mediaId) {
+                collection = FileHelper.readCollection(this@PlayerService)
+                station = CollectionHelper.getStation(collection, mediaId)
+            }
             preparePlayer(playWhenReady)
         }
 
