@@ -397,8 +397,12 @@ class PlayerFragment: Fragment(), CoroutineScope,
                 val contentType: NetworkHelper.ContentType? = withTimeoutOrNull(Keys.STREAM_DETECTION_TIMEOUT_MS) {
                     withContext(Dispatchers.IO) { NetworkHelper.detectContentType(newStation.getStreamUri()) }
                 }
-                if (contentType == null) LogHelper.w(TAG, "Stream content type detection timed out - falling back to the radio-browser codec.")
-                newStation.streamContent = contentType?.type ?: guessStreamContent(radioBrowserResult)
+                if (contentType == null) {
+                    LogHelper.w(TAG, "Stream content type detection timed out - falling back to the radio-browser codec.")
+                } else if (contentType.type == Keys.MIME_TYPE_UNSUPPORTED) {
+                    LogHelper.w(TAG, "Stream content type detection failed - falling back to the radio-browser codec.")
+                }
+                newStation.streamContent = if (contentType == null || contentType.type == Keys.MIME_TYPE_UNSUPPORTED) guessStreamContent(radioBrowserResult) else contentType.type
                 collection = CollectionHelper.addStation(activity as Context, collection, newStation)
                 // ask for the battery permission first, then start playback of the new station
                 startPlaybackWithBatteryCheck(newStation.uuid, playerState.playbackState)
