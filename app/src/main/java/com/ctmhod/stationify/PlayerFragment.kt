@@ -661,6 +661,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
             playerState = PreferencesHelper.loadPlayerState()
             // toggle onboarding layout
             onboarding = layout.toggleOnboarding(activity as Context, collection.stations.size)
+            // show the player sheet only while playback is active
+            layout.updatePlayerVisibility(activity as Context, playerState.playbackState)
                 // get station
             station = CollectionHelper.getStation(collection, playerState.stationUuid)
             // fallback: use first station, if the station from the player state is gone (e.g. removed while playing)
@@ -810,6 +812,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
             // ignore duplicate state updates - re-animating the button for the same state makes it flicker
             if (playbackState.state == playerState.playbackState) return
             playerState.playbackState = playbackState.state
+            layout.updatePlayerVisibility(activity as Context, playbackState.state)
             layout.animatePlaybackButtonStateTransition(activity as Context, playbackState.state)
             togglePeriodicProgressUpdateRequest(playbackState)
         }

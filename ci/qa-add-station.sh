@@ -49,6 +49,27 @@ if m:
 PYEOF
 }
 
+sheet_visible() {
+  # prints "yes" when the mini-player play button is on screen, "no" otherwise
+  adb shell uiautomator dump /sdcard/sheet.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/sheet.xml /tmp/sheet.xml >/dev/null 2>&1 || true
+  python3 - <<'PYEOF'
+import re
+try:
+    xml = open('/tmp/sheet.xml', encoding='utf-8', errors='ignore').read()
+except Exception:
+    print('no'); raise SystemExit
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/player_play_button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if not m:
+    m2 = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*resource-id="com\.ctmhod\.stationify:id/player_play_button"', xml)
+    m = m2
+if m and int(m.group(2)) < 1900 and int(m.group(4)) > 0:
+    print('yes')
+else:
+    print('no')
+PYEOF
+}
+
 station_count() {
   adb pull /sdcard/Android/data/com.ctmhod.stationify/files/collection/collection.json /tmp/collection.json >/dev/null 2>&1 || true
   python3 - <<'PYEOF'
@@ -110,6 +131,12 @@ adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 adb shell am start -n com.ctmhod.stationify/.MainActivity
 sleep 10
 shot 20-empty-home.png
+# the black mini-player sheet must NOT be visible on an empty home
+if [ "$(sheet_visible)" = "yes" ]; then
+  note_fail "mini-player sheet visible on empty home (want hidden)"
+else
+  echo "SHEET_ON_EMPTY_HOME=hidden (ok)"
+fi
 adb shell uiautomator dump /sdcard/ob.xml >/dev/null 2>&1 || true
 adb pull /sdcard/ob.xml /tmp/ob.xml >/dev/null 2>&1 || true
 python3 - <<'PYEOF'
@@ -137,6 +164,23 @@ if [ -n "$allowxy" ]; then
 fi
 sleep 12
 shot 21b-station1.png
+# while playing, the sheet must be visible
+if [ "$(sheet_visible)" = "yes" ]; then
+  echo "SHEET_WHILE_PLAYING=visible (ok)"
+else
+  note_fail "mini-player sheet NOT visible while playing (want visible)"
+fi
+# stop playback: the sheet must hide again
+playxy=$(find_xy player_play_button)
+echo "sheet play/stop button at: $playxy"
+[ -n "$playxy" ] && adb shell input tap $playxy
+sleep 6
+shot 21c-stopped.png
+if [ "$(sheet_visible)" = "yes" ]; then
+  note_fail "mini-player sheet still visible after stop (want hidden)"
+else
+  echo "SHEET_AFTER_STOP=hidden (ok)"
+fi
 count1=$(station_count)
 echo "station count after add 1: $count1 (want 1)"
 [ "$count1" = "1" ] || note_fail "first station was not added (count=$count1)"
