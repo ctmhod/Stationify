@@ -153,7 +153,7 @@ open_search() {  # focus the search box, clear any old query, type quran
 
 swipe_delete() {  # $1 station name - swipe its card away and confirm the Remove dialog
   coords=$(card_of "$1")
-  if [ -z "$coords" ]; then log "FAIL card for '$1' not found on home"; return 1; fi
+  if [ -z "$coords" ]; then cp /tmp/ui.xml "$OUT/debug-no-card-$2.xml" 2>/dev/null; log "FAIL card for '$1' not found on home (dump saved)"; return 1; fi
   read cx cy x1 x2 <<<"$coords"
   log "card for '$1': center $cx,$cy"
   adb shell input swipe $((cx + (x2-cx)/4)) $cy $((x1 + (x2-x1)/8)) $cy 400
@@ -167,7 +167,8 @@ swipe_delete() {  # $1 station name - swipe its card away and confirm the Remove
 }
 
 adb wait-for-device
-adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk >/dev/null 2>&1 || adb install -r app/build/outputs/apk/debug/app-universal-debug.apk >/dev/null 2>&1
+adb uninstall $PKG >/dev/null 2>&1
+adb install app/build/outputs/apk/debug/app-arm64-v8a-debug.apk >/dev/null 2>&1 || adb install app/build/outputs/apk/debug/app-universal-debug.apk >/dev/null 2>&1
 adb shell am force-stop $PKG
 adb logcat -c
 
@@ -184,8 +185,7 @@ log "station B: $NAME_B"
 pick_result "$NAME_A" "$AX" "$AY" a || { log DONE; exit 0; }
 pick_result "$NAME_B" "$BX" "$BY" b || { log DONE; exit 0; }
 
-# back to the home list (A + B, B playing)
-adb shell input keyevent 4
+# picking a search result already returns to the home list (A + B, B playing)
 sleep 3
 shot 10-home-B-playing.png
 
@@ -231,7 +231,6 @@ if [ -z "$NAME_C" ]; then log "NOTE no third distinct result - reusing B as stat
 fi
 log "station C: $NAME_C"
 pick_result "$NAME_C" "$CX" "$CY" c || { log DONE; exit 0; }
-adb shell input keyevent 4
 sleep 3
 
 if swipe_delete "$NAME_A" nonplaying; then
