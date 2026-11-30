@@ -2,7 +2,7 @@ name: Playback continuity QA
 on:
   workflow_dispatch:
   push:
-    branches: [fix-playback-restart]
+    branches: [fix-playback-restart, fix-play-button]
 
 jobs:
   qa:
