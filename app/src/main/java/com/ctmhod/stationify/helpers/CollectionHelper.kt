@@ -323,18 +323,21 @@ object CollectionHelper {
 
     /* Saves the playback state of a given station */
     fun savePlaybackState(context: Context, collection: Collection, station: Station, playbackState: Int): Collection {
+        var changed: Boolean = false
         collection.stations.forEach { it ->
-            // reset playback state everywhere
-            it.playbackState = PlaybackStateCompat.STATE_STOPPED
-            // set given playback state at this station
-            if (it.uuid == station.uuid) {
-                it.playbackState = playbackState
+            // reset playback state everywhere - set given playback state at this station
+            val newState: Int = if (it.uuid == station.uuid) playbackState else PlaybackStateCompat.STATE_STOPPED
+            if (it.playbackState != newState) {
+                it.playbackState = newState
+                changed = true
             }
         }
-        // save collection and store modification date
-        collection.modificationDate = saveCollection(context, collection)
-        // save playback state of PlayerService
-        PreferencesHelper.savePlayerPlaybackState(playbackState)
+        // save collection and player state only when something actually changed - duplicate state changes would otherwise trigger needless saves, broadcasts and list rebinds (visible as button flicker)
+        if (changed) {
+            collection.modificationDate = saveCollection(context, collection)
+            // save playback state of PlayerService
+            PreferencesHelper.savePlayerPlaybackState(playbackState)
+        }
         return collection
     }
 

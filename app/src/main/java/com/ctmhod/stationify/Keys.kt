@@ -34,6 +34,9 @@ object Keys {
     const val SLEEP_TIMER_DURATION: Long = 900000L          // 15 minutes in  milliseconds
     const val SLEEP_TIMER_INTERVAL: Long = 1000L            // 1 second in milliseconds
     const val PLAY_BUTTON_TAP_DEBOUNCE: Long = 500L         // half a second in milliseconds
+    const val NETWORK_CONNECT_TIMEOUT_MS: Int = 8000        // 8 seconds in milliseconds
+    const val NETWORK_READ_TIMEOUT_MS: Int = 10000          // 10 seconds in milliseconds
+    const val STREAM_DETECTION_TIMEOUT_MS: Long = 12000L    // 12 seconds in milliseconds
 
     // ranges
     val PLAYBACK_SPEEDS = arrayOf(1.0f, 1.2f, 1.4f, 1.6f, 1.8f, 2.0f)

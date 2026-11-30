@@ -388,9 +388,12 @@ class PlayerFragment: Fragment(), CoroutineScope,
         val newStation: Station = radioBrowserResult.toStation()
         if (newStation.radioBrowserStationUuid.isNotEmpty()) {
             launch {
-                val deferred: Deferred<NetworkHelper.ContentType> = async(Dispatchers.Default) { NetworkHelper.detectContentTypeSuspended(newStation.getStreamUri()) }
-                val contentType: NetworkHelper.ContentType = deferred.await()
-                newStation.streamContent = contentType.type
+                // detect the stream content type - bounded, so a hanging stream server cannot freeze the add
+                val contentType: NetworkHelper.ContentType? = withTimeoutOrNull(Keys.STREAM_DETECTION_TIMEOUT_MS) {
+                    withContext(Dispatchers.IO) { NetworkHelper.detectContentType(newStation.getStreamUri()) }
+                }
+                if (contentType == null) LogHelper.w(TAG, "Stream content type detection timed out - falling back to the radio-browser codec.")
+                newStation.streamContent = contentType?.type ?: guessStreamContent(radioBrowserResult)
                 collection = CollectionHelper.addStation(activity as Context, collection, newStation)
                 // ask for the battery permission first, then start playback of the new station
                 startPlaybackWithBatteryCheck(newStation.uuid, playerState.playbackState)
@@ -398,6 +401,19 @@ class PlayerFragment: Fragment(), CoroutineScope,
         }
     }
 
+
+
+    /* Guesses the stream content type from the radio-browser result - used when the server does not answer the detection request in time */
+    private fun guessStreamContent(radioBrowserResult: RadioBrowserResult): String {
+        val streamAddress: String = radioBrowserResult.url_resolved.lowercase(Locale.getDefault())
+        if (streamAddress.endsWith(".m3u8")) return Keys.MIME_TYPE_HLS
+        return when (radioBrowserResult.codec?.uppercase(Locale.getDefault())) {
+            "AAC", "AAC+" -> "audio/aac"
+            "OGG", "OPUS", "VORBIS" -> "audio/ogg"
+            // MP3 and everything else: the progressive media source auto-detects the real stream type
+            else -> Keys.MIME_TYPE_MPEG
+        }
+    }
 
 
     /* Overrides onPlayButtonTapped from CollectionAdapterListener */
@@ -791,6 +807,8 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
         override fun onPlaybackStateChanged(playbackState: PlaybackStateCompat) {
             LogHelper.d(TAG, "Playback State changed. Update UI.")
+            // ignore duplicate state updates - re-animating the button for the same state makes it flicker
+            if (playbackState.state == playerState.playbackState) return
             playerState.playbackState = playbackState.state
             layout.animatePlaybackButtonStateTransition(activity as Context, playbackState.state)
             togglePeriodicProgressUpdateRequest(playbackState)
