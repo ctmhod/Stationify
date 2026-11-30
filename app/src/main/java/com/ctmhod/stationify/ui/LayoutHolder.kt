@@ -233,7 +233,7 @@ data class LayoutHolder(var rootView: View) {
     /* Toggles play/pause button */
     fun togglePlayButton(playbackState: Int) {
         when (playbackState) {
-            PlaybackStateCompat.STATE_PLAYING -> {
+            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING -> {
                 playButtonView.setImageResource(R.drawable.ic_player_stop_symbol_36dp)
             }
             else -> {
@@ -293,7 +293,7 @@ data class LayoutHolder(var rootView: View) {
     /* Initiates the rotation animation of the play button  */
     fun animatePlaybackButtonStateTransition(context: Context, playbackState: Int) {
         when (playbackState) {
-            PlaybackStateCompat.STATE_PLAYING -> {
+            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING -> {
                 val rotateClockwise = AnimationUtils.loadAnimation(context, R.anim.rotate_clockwise_slow)
                 rotateClockwise.setAnimationListener(createAnimationListener(playbackState))
                 playButtonView.startAnimation(rotateClockwise)
