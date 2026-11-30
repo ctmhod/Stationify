@@ -11,7 +11,7 @@ android {
         applicationId 'com.ctmhod.stationify'
         minSdkVersion 29
         targetSdkVersion 32
-        versionCode 22
+        versionCode 23
         versionName '0.2.8'
         resConfigs "en"
     }
