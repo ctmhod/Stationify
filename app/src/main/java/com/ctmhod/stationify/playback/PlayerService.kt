@@ -398,10 +398,15 @@ class PlayerService(): MediaBrowserServiceCompat() {
                 stop()
             }
             override fun stop() {
+                // a user-requested stop must also drop playWhenReady, otherwise the keep-alive watchdog
+                // sees a stopped-but-"wanted" stream (ExoPlayer stop() keeps playWhenReady=true) and
+                // restarts playback ~10s later
+                player.playWhenReady = false
                 player.stop()
                 notificationHelper.hideNotification()
             }
             override fun pause() {
+                player.playWhenReady = false
                 player.stop() /* pause command translates internally to stop() */
             }
             override fun seekForward() {
