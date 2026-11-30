@@ -280,7 +280,7 @@ class AppUpdateFlow(private val activity: Activity) {
     private fun showLatest() {
         MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
             .setTitle(R.string.dialog_update_latest_title)
-            .setMessage(activity.getString(R.string.dialog_update_latest_message, BuildConfig.VERSION_NAME))
+            .setMessage(activity.getString(R.string.dialog_update_latest_message))
             .setPositiveButton(R.string.dialog_update_ok, null)
             .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }

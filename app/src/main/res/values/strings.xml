@@ -253,8 +253,8 @@
     <string name="pref_contact_summary">@ctmhod on Telegram</string>
     <string name="dialog_update_checking_title">Check for updates</string>
     <string name="dialog_update_checking_message">Checking for updates...</string>
-    <string name="dialog_update_latest_title">You are on the latest version</string>
-    <string name="dialog_update_latest_message">Stationify %1$s is the newest version.</string>
+    <string name="dialog_update_latest_title">Check updates</string>
+    <string name="dialog_update_latest_message">You are on the latest version</string>
     <string name="dialog_update_available_title">Update available</string>
     <string name="dialog_update_available_message">Version %1$s is available. You have %2$s.\n\nDownload and install it now?</string>
     <string name="dialog_update_download">Download</string>
