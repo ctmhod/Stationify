@@ -398,10 +398,15 @@ class PlayerService(): MediaBrowserServiceCompat() {
                 stop()
             }
             override fun stop() {
+                // a user-requested stop must also drop playWhenReady, otherwise the keep-alive watchdog
+                // sees a stopped-but-"wanted" stream (ExoPlayer stop() keeps playWhenReady=true) and
+                // restarts playback ~10s later
+                player.playWhenReady = false
                 player.stop()
                 notificationHelper.hideNotification()
             }
             override fun pause() {
+                player.playWhenReady = false
                 player.stop() /* pause command translates internally to stop() */
             }
             override fun seekForward() {
@@ -449,6 +454,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
 
     /* Prepares player with media source created from current station */
     private fun preparePlayer(playWhenReady: Boolean) {
+        LogHelper.i(TAG, "Preparing player fresh for station: ${station.name}")
         // sanity check
         if (!station.isValid()) {
             LogHelper.e(TAG, "Unable to start playback. No radio station has been loaded.")
@@ -741,6 +747,12 @@ class PlayerService(): MediaBrowserServiceCompat() {
         }
 
         override fun onPrepareFromMediaId(mediaId: String, playWhenReady: Boolean, extras: Bundle?) {
+            // the requested station is already playing (or buffering): keep the current stream -
+            // a re-prepare would stop it and restart it from the beginning (audible cut)
+            if (mediaId == station.uuid && (player.isPlaying || player.playbackState == Player.STATE_BUFFERING)) {
+                LogHelper.i(TAG, "Play request for the station that is already playing - keeping current stream (${station.name})")
+                return
+            }
             // get station and start playback
             station = CollectionHelper.getStation(collection, mediaId ?: String())
             preparePlayer(playWhenReady)
