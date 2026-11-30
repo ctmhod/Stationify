@@ -22,6 +22,12 @@ jobs:
       - uses: gradle/gradle-build-action@v2
       - name: Build debug APK
         run: bash ./gradlew assembleDebug
+      - name: Keep current APK and build 0.0.1 APK
+        run: |
+          mkdir cur && cp app/build/outputs/apk/debug/app-x86_64-debug.apk cur/
+          sed -i "s/versionName '[0-9.]*'/versionName '0.0.1'/" app/build.gradle
+          bash ./gradlew assembleDebug
+          mkdir old1 && cp app/build/outputs/apk/debug/app-x86_64-debug.apk old1/
       - name: Download previous release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,7 +51,7 @@ jobs:
             mkdir -p out; R=out/report.txt
             ls app/build/outputs/apk/debug/ | tee -a $R
             adb install -r old/*x86_64.apk 2>&1 | tee -a $R
-            adb install -r app/build/outputs/apk/debug/app-x86_64-debug.apk 2>&1 | tee -a $R
+            adb install -r cur/app-x86_64-debug.apk 2>&1 | tee -a $R
             adb shell dumpsys package com.ctmhod.stationify | grep versionName | tee -a $R
             for p in ACCESS_FINE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant com.ctmhod.stationify android.permission.$p >/dev/null 2>&1 || true; done
             adb logcat -c
@@ -54,6 +60,11 @@ jobs:
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml out/ui.xml >/dev/null 2>&1 || true
             grep -o 'text="[^"]*latest[^"]*"' out/ui.xml | tee -a $R
             grep -o 'text="[^"]*newest[^"]*"' out/ui.xml | tee -a $R || true
+            mkdir -p out/shots1; cp shots/* out/shots1/ 2>/dev/null || true
+            adb install -r old1/app-x86_64-debug.apk 2>&1 | tee -a $R
+            adb shell pm grant com.ctmhod.stationify android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
+            bash ci/qa-update-flow.sh update-available 2>&1 | tee -a $R || true
+            mkdir -p out/shots2; cp shots/* out/shots2/ 2>/dev/null || true
             adb logcat -d > out/logcat.txt
             if grep -q "FATAL EXCEPTION" out/logcat.txt; then echo FATAL | tee -a $R; else echo "NO FATAL" | tee -a $R; fi
       - name: Upload evidence
