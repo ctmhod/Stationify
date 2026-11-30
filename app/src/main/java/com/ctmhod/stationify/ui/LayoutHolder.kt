@@ -266,12 +266,9 @@ data class LayoutHolder(var rootView: View) {
 //    }
 
 
-    /* Toggles visibility of the download progress indicator */
+    /* Toggles visibility of the download progress indicator: shown only while DownloadManager still has an active (pending, running or paused) download; stale IDs left by cancelled or missed-callback downloads are pruned */
     fun toggleDownloadProgressIndicator() {
-        when (PreferencesHelper.loadActiveDownloads()) {
-            Keys.ACTIVE_DOWNLOADS_EMPTY -> downloadProgressIndicator.isGone = true
-            else -> downloadProgressIndicator.isVisible = true
-        }
+        downloadProgressIndicator.isVisible = DownloadHelper.hasActiveDownloads(downloadProgressIndicator.context)
     }
 
 
@@ -294,7 +291,7 @@ data class LayoutHolder(var rootView: View) {
     fun setOnboardingSearchMode(searchActive: Boolean) {
         onboardingStepCards.forEach { it.isGone = searchActive }
         val layoutParams: ConstraintLayout.LayoutParams = onboardingWaves.layoutParams as ConstraintLayout.LayoutParams
-        layoutParams.verticalBias = if (searchActive) 0.5f else 0.4f
+        layoutParams.verticalBias = if (searchActive) 0.5f else 0.0f
         onboardingWaves.layoutParams = layoutParams
     }
 
