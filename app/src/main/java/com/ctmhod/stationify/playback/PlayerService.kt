@@ -449,6 +449,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
 
     /* Prepares player with media source created from current station */
     private fun preparePlayer(playWhenReady: Boolean) {
+        LogHelper.i(TAG, "Preparing player fresh for station: ${station.name}")
         // sanity check
         if (!station.isValid()) {
             LogHelper.e(TAG, "Unable to start playback. No radio station has been loaded.")
