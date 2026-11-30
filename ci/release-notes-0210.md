@@ -1,0 +1,3 @@
+- Fixed: picking a station from search now starts playing right away - no second tap needed
+- Fixed: the play/stop button no longer flickers or flips back while the stream loads - it only changes when you tap it (or playback really stops)
+- The button flips instantly on tap in both directions, and the loading ring around it is gone
