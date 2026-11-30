@@ -271,23 +271,16 @@ data class LayoutHolder(var rootView: View) {
     }
 
 
-    /* Toggles visibility of the onboarding screen - player visibility is handled by updatePlayerVisibility */
+    /* Toggles visibility of the onboarding screen */
     fun toggleOnboarding(context: Context, collectionSize: Int): Boolean {
         if (collectionSize == 0 && PreferencesHelper.loadCollectionSize() <= 0) {
             onboardingLayout.isVisible = true
+            hidePlayer(context)
             return true
         } else {
             onboardingLayout.isGone = true
+            showPlayer(context)
             return false
-        }
-    }
-
-
-    /* Shows the player sheet only while playback is active (playing or connecting); hides it otherwise */
-    fun updatePlayerVisibility(context: Context, playbackState: Int) {
-        when (playbackState) {
-            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING -> showPlayer(context)
-            else -> hidePlayer(context)
         }
     }
 
@@ -355,7 +348,7 @@ data class LayoutHolder(var rootView: View) {
 
     /* Sets up the player (BottomSheet) */
     private fun setupBottomSheet() {
-        // start hidden - the sheet only appears once playback is actually active (updatePlayerVisibility)
+        // start hidden - toggleOnboarding shows the sheet once the collection is loaded, so it never flashes empty content on app open / return from Settings
         bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
         bottomSheetBehavior.addBottomSheetCallback(object: BottomSheetBehavior.BottomSheetCallback() {
             override fun onSlide(view: View, slideOffset: Float) {
@@ -375,7 +368,7 @@ data class LayoutHolder(var rootView: View) {
                     BottomSheetBehavior.STATE_EXPANDED -> Unit // do nothing
                     BottomSheetBehavior.STATE_HALF_EXPANDED ->  Unit // do nothing
                     BottomSheetBehavior.STATE_SETTLING -> Unit // do nothing
-                    BottomSheetBehavior.STATE_HIDDEN -> Unit // do nothing - the sheet stays hidden until playback starts
+                    BottomSheetBehavior.STATE_HIDDEN -> showPlayer(rootView.context)
                 }
             }
         })
