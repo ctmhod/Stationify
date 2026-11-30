@@ -760,7 +760,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
             // the in-memory collection can be stale right after a station was added from search:
             // re-read it from disk once, otherwise playback silently never starts until a second tap
             if (mediaId != null && station.uuid != mediaId) {
-                collection = FileHelper.readCollection(this)
+                collection = FileHelper.readCollection(this@PlayerService)
                 station = CollectionHelper.getStation(collection, mediaId)
             }
             preparePlayer(playWhenReady)
