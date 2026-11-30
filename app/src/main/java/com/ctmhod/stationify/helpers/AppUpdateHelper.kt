@@ -300,8 +300,7 @@ class AppUpdateFlow(private val activity: Activity) {
         MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
             .setTitle(R.string.dialog_update_latest_title)
             .setMessage(
-                "Update available: v${release.versionName}" +
-                    if (release.sizeBytes > 0) String.format(java.util.Locale.US, " (%.1f MB)", release.sizeBytes / 1048576f) else ""
+                "A new version is available"
             )
             .setPositiveButton(R.string.dialog_update_download) { _, _ -> startOrJoin(release) }
             .setNegativeButton(R.string.dialog_update_close, null)
@@ -327,8 +326,8 @@ class AppUpdateFlow(private val activity: Activity) {
         progressBar = bar; progressText = text
         val current: Int = AppUpdateHelper.progress
         bar.isIndeterminate = current < 0
-        if (current >= 0) { bar.progress = current; text.text = "Downloading v${AppUpdateHelper.downloadingTag}... $current%" }
-        else text.text = "Downloading v${AppUpdateHelper.downloadingTag}..."
+        if (current >= 0) { bar.progress = current; text.text = "Downloading update... $current%" }
+        else text.text = "Downloading update..."
         downloadDialog = MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
             .setTitle(R.string.dialog_update_latest_title)
             .setView(dialogView)
@@ -347,7 +346,7 @@ class AppUpdateFlow(private val activity: Activity) {
             override fun onProgress(percent: Int) {
                 bar.isIndeterminate = false
                 bar.progress = percent
-                text.text = "Downloading v${AppUpdateHelper.downloadingTag}... $percent%"
+                text.text = "Downloading update... $percent%"
             }
             override fun onDone(file: File) {
                 AppUpdateHelper.listener = null
@@ -372,14 +371,14 @@ class AppUpdateFlow(private val activity: Activity) {
         } else {
             AppUpdateHelper.pendingInstall = apk
             permissionDialog = MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
-                .setTitle(R.string.dialog_update_install_permission_title)
+                .setTitle(R.string.dialog_update_latest_title)
                 .setMessage(R.string.dialog_update_install_permission_message)
                 .setPositiveButton(R.string.dialog_update_open_settings) { _, _ ->
                     prefs().edit().putString("awaiting_install", apk.absolutePath).apply()
                     val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}"))
                     activity.startActivity(intent)
                 }
-                .setNegativeButton(R.string.dialog_update_cancel, null)
+                .setNegativeButton(R.string.dialog_update_close, null)
                 .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
         }
     }
