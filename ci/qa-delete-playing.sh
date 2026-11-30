@@ -131,12 +131,34 @@ pick_result() {  # $1 name (must be unique in list), $2 cx, $3 cy - tap a search
   sleep 6
   axy=$(text_center "Allow")
   if [ -n "$axy" ]; then adb shell input tap $axy && log "battery prompt accepted"; sleep 2; fi
-  if wait_playing "$1"; then
+  local ok=0
+  for i in $(seq 1 12); do
+    st=$(session_state)
+    sheet=$(sheet_station_name)
+    case "$st" in 3\ *) [ "$sheet" = "$1" ] && { ok=1; break; } ;; esac
+    sleep 5
+  done
+  if [ "$ok" = "1" ]; then
     log "PASS '$1' started playing from search"
     return 0
   fi
-  log "FAIL '$1' did not reach playing ($(session_state))"
+  log "FAIL '$1' did not become the playing station (state $st, sheet '$sheet')"
   shot "99-not-playing-$4.png"
+  return 1
+}
+
+# search_fresh_pick: re-open search (results are replaced by the home screen after
+# every pick, so result coordinates from an earlier search are stale) and print
+# "name<TAB>cx<TAB>cy" for the first result not in the exclusion list ($@)
+search_fresh_pick() {
+  open_search
+  mapfile -t rows < <(list_results)
+  for row in "${rows[@]}"; do
+    IFS=$'\t' read -r n x y <<<"$row"
+    local skip=0
+    for used in "$@"; do [ "$n" = "$used" ] && skip=1; done
+    [ "$skip" = "0" ] && { printf '%s\t%s\t%s\n' "$n" "$x" "$y"; return 0; }
+  done
   return 1
 }
 
@@ -175,14 +197,13 @@ adb logcat -c
 # === add two stations (A then B); B ends up playing ===
 adb shell am start -n $PKG/.MainActivity >/dev/null
 sleep 8
-open_search
-mapfile -t rows < <(list_results)
-if [ "${#rows[@]}" -lt 2 ]; then shot 99-no-results.png; log "FAIL need at least 2 distinct quran results, got ${#rows[@]}"; log DONE; exit 0; fi
-IFS=$'\t' read -r NAME_A AX AY <<<"${rows[0]}"
-IFS=$'\t' read -r NAME_B BX BY <<<"${rows[1]}"
+IFS=$'\t' read -r NAME_A AX AY <<<"$(search_fresh_pick)"
+[ -z "${NAME_A:-}" ] && { shot 99-no-results.png; log "FAIL no quran result for A"; log DONE; exit 0; }
 log "station A: $NAME_A"
-log "station B: $NAME_B"
 pick_result "$NAME_A" "$AX" "$AY" a || { log DONE; exit 0; }
+IFS=$'\t' read -r NAME_B BX BY <<<"$(search_fresh_pick "$NAME_A")"
+[ -z "${NAME_B:-}" ] && { shot 99-no-second.png; log "FAIL no second quran result for B"; log DONE; exit 0; }
+log "station B: $NAME_B"
 pick_result "$NAME_B" "$BX" "$BY" b || { log DONE; exit 0; }
 
 # picking a search result already returns to the home list (A + B, B playing)
@@ -219,16 +240,10 @@ fi
 shot 21-A-playing-again.png
 
 # === add a third station C (switches playback to C), then delete non-playing A ===
-open_search
-mapfile -t rows2 < <(list_results)
-NAME_C=""; CX=""; CY=""
-for row in "${rows2[@]}"; do
-  IFS=$'\t' read -r n x y <<<"$row"
-  if [ "$n" != "$NAME_A" ] && [ "$n" != "$NAME_B" ]; then NAME_C="$n"; CX="$x"; CY="$y"; break; fi
-done
-if [ -z "$NAME_C" ]; then log "NOTE no third distinct result - reusing B as station C"; NAME_C="$NAME_B"
-  for row in "${rows2[@]}"; do IFS=$'\t' read -r n x y <<<"$row"; [ "$n" = "$NAME_B" ] && { CX="$x"; CY="$y"; break; }; done
-fi
+IFS=$'\t' read -r NAME_C CX CY <<<"$(search_fresh_pick "$NAME_A" "$NAME_B")"
+if [ -z "${NAME_C:-}" ]; then log "NOTE no third distinct result - reusing B as station C"
+  IFS=$'\t' read -r NAME_C CX CY <<<"$(search_fresh_pick "$NAME_A")"; fi
+[ -z "${NAME_C:-}" ] && { log "FAIL no station C available"; log DONE; exit 0; }
 log "station C: $NAME_C"
 pick_result "$NAME_C" "$CX" "$CY" c || { log DONE; exit 0; }
 sleep 3
