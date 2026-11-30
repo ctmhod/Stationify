@@ -70,9 +70,9 @@ sleep 6
 axy=$(adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb pull /sdcard/a.xml /tmp/a.xml >/dev/null 2>&1; python3 - <<'PYEOF'
 import re
 xml = open('/tmp/a.xml', encoding='utf-8', errors='ignore').read()
-m = re.search(r'text="Allow"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+m = re.search(r'text="[Aa][Ll][Ll][Oo][Ww]"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
 if not m:
-    m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="Allow"', xml)
+    m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="[Aa][Ll][Ll][Oo][Ww]"', xml)
 if m:
     print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
 PYEOF
