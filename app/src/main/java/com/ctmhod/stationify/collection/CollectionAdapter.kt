@@ -256,7 +256,8 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
     private fun setStationButtons(stationViewHolder: StationViewHolder, station: Station) {
         val playbackState: Int = station.playbackState
         when (playbackState) {
-            PlaybackStateCompat.STATE_PLAYING -> stationViewHolder.playButtonView.setImageResource(R.drawable.ic_stop_circle_outline_36dp)
+            // buffering counts as playing - otherwise the button icon flip-flops while the stream connects
+            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING -> stationViewHolder.playButtonView.setImageResource(R.drawable.ic_stop_circle_outline_36dp)
             else -> stationViewHolder.playButtonView.setImageResource(R.drawable.ic_play_circle_outline_36dp)
         }
         stationViewHolder.playButtonView.setOnClickListener {

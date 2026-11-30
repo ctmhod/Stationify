@@ -168,6 +168,9 @@ object NetworkHelper {
             // try to open connection and get status
             LogHelper.i(TAG, "Opening http connection.")
             connection = URL(urlString).openConnection() as HttpURLConnection
+            // never wait forever for a server - a hanging stream host would otherwise block the caller for good
+            connection.connectTimeout = Keys.NETWORK_CONNECT_TIMEOUT_MS
+            connection.readTimeout = Keys.NETWORK_READ_TIMEOUT_MS
             val status = connection.responseCode
 
             // CHECK for non-HTTP_OK status
