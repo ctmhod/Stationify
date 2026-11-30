@@ -561,10 +561,17 @@ class PlayerFragment: Fragment(), CoroutineScope,
         var station: Station = CollectionHelper.getStation(collection, playerState.stationUuid)
         if (!station.isValid() && collection.stations.isNotEmpty()) station = collection.stations[0]
         layout.updatePlayerViews(activity as Context, station, playerState.playbackState)
-        // start / stop playback
+        // start / stop playback - flip the button right away so the tap visibly registers;
+        // the real playback state from the service refines it once it arrives
         when (startPlayback) {
-            true -> playerController.play(station.uuid)
-            false -> playerController.stop()
+            true -> {
+                layout.animatePlaybackButtonStateTransition(activity as Context, PlaybackStateCompat.STATE_BUFFERING)
+                playerController.play(station.uuid)
+            }
+            false -> {
+                layout.animatePlaybackButtonStateTransition(activity as Context, PlaybackStateCompat.STATE_STOPPED)
+                playerController.stop()
+            }
         }
     }
 
@@ -747,8 +754,13 @@ class PlayerFragment: Fragment(), CoroutineScope,
                 pendingPlayUuid = String()
             }
 
-            // resume playback of the last station if enabled and it was playing when the app was closed
-            if (!resumedOnStart && pendingPlayUuid.isEmpty()
+            // resume playback of the last station if enabled and it was playing when the app was closed -
+            // but NOT when the player service is already playing/buffering it (e.g. app re-opened or back from
+            // Settings): re-sending play() would restart the stream from the beginning
+            val serviceAlreadyPlaying: Boolean = MediaControllerCompat.getMediaController(activity as Activity)?.playbackState?.let {
+                it.state == PlaybackStateCompat.STATE_PLAYING || it.state == PlaybackStateCompat.STATE_BUFFERING
+            } ?: false
+            if (!resumedOnStart && pendingPlayUuid.isEmpty() && !serviceAlreadyPlaying
                     && PreferencesHelper.loadAutoResume()
                     && playerState.stationUuid.isNotEmpty()
                     && playerState.playbackState == PlaybackStateCompat.STATE_PLAYING) {
