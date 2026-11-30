@@ -741,6 +741,12 @@ class PlayerService(): MediaBrowserServiceCompat() {
         }
 
         override fun onPrepareFromMediaId(mediaId: String, playWhenReady: Boolean, extras: Bundle?) {
+            // the requested station is already playing (or buffering): keep the current stream -
+            // a re-prepare would stop it and restart it from the beginning (audible cut)
+            if (mediaId == station.uuid && (player.isPlaying || player.playbackState == Player.STATE_BUFFERING)) {
+                LogHelper.i(TAG, "Play request for the station that is already playing - keeping current stream (${station.name})")
+                return
+            }
             // get station and start playback
             station = CollectionHelper.getStation(collection, mediaId ?: String())
             preparePlayer(playWhenReady)
