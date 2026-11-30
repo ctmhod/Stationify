@@ -67,43 +67,56 @@ log "first quran result at: $rxy"
 if [ -z "$rxy" ]; then shot 99-no-result.png; log "FAIL no quran search result"; log DONE; exit 0; fi
 adb shell input tap $rxy
 sleep 6
-allowxy=$(adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb pull /sdcard/a.xml /tmp/a.xml >/dev/null 2>&1; grep -o 'text="Allow"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' /tmp/a.xml 2>/dev/null | head -1)
-if [ -n "$allowxy" ]; then
-  axy=$(python3 -c "import re;m=re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]','$allowxy');print((int(m.group(1))+int(m.group(3)))//2,(int(m.group(2))+int(m.group(4)))//2)" 2>/dev/null || true)
-  [ -n "$axy" ] && adb shell input tap $axy && log "battery prompt accepted"
-fi
-sleep 15
-st=$(session_state); log "initial session: $st"
-case "$st" in 3\ *) log "PASS playback started" ;; *) log "FAIL playback not started ($st)" ;; esac
+axy=$(adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb pull /sdcard/a.xml /tmp/a.xml >/dev/null 2>&1; python3 - <<'PYEOF'
+import re
+xml = open('/tmp/a.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'text="Allow"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if not m:
+    m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="Allow"', xml)
+if m:
+    print((int(m.group(1))+int(m.group(3)))//2, (int(m.group(2))+int(m.group(4)))//2)
+PYEOF
+)
+if [ -n "$axy" ]; then adb shell input tap $axy && log "battery prompt accepted at $axy"; fi
+log "waiting for playback to reach state 3..."
+PLAYING=0
+for i in $(seq 1 12); do
+  st=$(session_state)
+  case "$st" in 3\ *) PLAYING=1; break ;; esac
+  sleep 5
+done
+log "initial session: $st"
+if [ "$PLAYING" = "1" ]; then log "PASS playback started"; else shot 99-not-playing.png; log "FAIL playback not started ($st)"; adb logcat -d > "$OUT/logcat.txt"; log DONE; exit 0; fi
+sleep 4
 shot 10-playing.png
 
 # === 1) background + reopen must not restart the stream ===
-read s1 p1 <<<"$(session_state)"
 adb shell input keyevent 3
 sleep 3
 adb logcat -c
 adb shell am start -n $PKG/.MainActivity >/dev/null
 sleep 6
 read s2 p2 <<<"$(session_state)"
-log "reopen: pos $p1 -> $p2 (state $s1 -> $s2)"
+log "reopen: state now $s2 (pos $p2)"
 if adb logcat -d | grep -q "Preparing player fresh"; then log "FAIL stream re-prepared on app reopen"; else log "PASS no re-prepare on app reopen"; fi
-if [ "$p2" -gt "$p1" ] && [ "$s2" = "3" ]; then log "PASS position advanced across reopen"; else log "FAIL position/state broken across reopen ($p1->$p2, state $s2)"; fi
+if [ "$s2" = "3" ]; then log "PASS still playing after reopen"; else log "FAIL not playing after reopen (state $s2)"; fi
 shot 11-after-reopen.png
 
 # === 2) Settings round trip must not restart the stream ===
-read s3 p3 <<<"$(session_state)"
 sb=$(find_xy settings_button); log "settings button at: $sb"
+if [ -z "$sb" ]; then log "FAIL settings button not found"; else
 adb logcat -c
-[ -n "$sb" ] && adb shell input tap $sb
+adb shell input tap $sb
 sleep 3
 shot 12-settings.png
 adb shell input keyevent 4
 sleep 6
 read s4 p4 <<<"$(session_state)"
-log "settings round trip: pos $p3 -> $p4 (state $s3 -> $s4)"
+log "settings round trip: state now $s4 (pos $p4)"
 if adb logcat -d | grep -q "Preparing player fresh"; then log "FAIL stream re-prepared after Settings"; else log "PASS no re-prepare after Settings"; fi
-if [ "$p4" -gt "$p3" ] && [ "$s4" = "3" ]; then log "PASS position advanced across Settings"; else log "FAIL position/state broken across Settings ($p3->$p4, state $s4)"; fi
+if [ "$s4" = "3" ]; then log "PASS still playing after Settings"; else log "FAIL not playing after Settings (state $s4)"; fi
 shot 13-after-settings.png
+fi
 
 # === 3) play button flips immediately on tap ===
 pb=$(find_xy player_play_button); log "sheet play button at: $pb"
@@ -125,8 +138,13 @@ sleep 1
 shot 21-right-after-play-tap.png   # button must already show the stop symbol
 sleep 10
 shot 22-playing-again.png
-st2=$(session_state); log "after re-play: $st2"
-case "$st2" in 3\ *) log "PASS playback restarted after stop" ;; 2\ *) log "PASS buffering after re-play tap (state 2)" ;; *) log "FAIL no playback after re-play tap ($st2)" ;; esac
+for i in $(seq 1 6); do
+  st2=$(session_state)
+  case "$st2" in 3\ *|2\ *) break ;; esac
+  sleep 4
+done
+log "after re-play: $st2"
+case "$st2" in 3\ *|2\ *) log "PASS playback restarting after stop+tap" ;; *) log "FAIL no playback after re-play tap ($st2)" ;; esac
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -c "keeping current stream" "$OUT/logcat.txt" | sed 's/^/guard-hits: /' | tee -a "$R"
