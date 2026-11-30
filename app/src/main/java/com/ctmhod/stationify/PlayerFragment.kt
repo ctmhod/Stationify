@@ -565,10 +565,13 @@ class PlayerFragment: Fragment(), CoroutineScope,
         // the real playback state from the service refines it once it arrives
         when (startPlayback) {
             true -> {
+                // optimistic: count as playing from this tap on, so a second tap stops and duplicate state updates are ignored
+                playerState.playbackState = PlaybackStateCompat.STATE_BUFFERING
                 layout.animatePlaybackButtonStateTransition(activity as Context, PlaybackStateCompat.STATE_BUFFERING)
                 playerController.play(station.uuid)
             }
             false -> {
+                playerState.playbackState = PlaybackStateCompat.STATE_STOPPED
                 layout.animatePlaybackButtonStateTransition(activity as Context, PlaybackStateCompat.STATE_STOPPED)
                 playerController.stop()
             }
