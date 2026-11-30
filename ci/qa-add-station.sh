@@ -161,6 +161,39 @@ else:
     print("ONBOARDING_NOT_FOUND")
 PYEOF
 
+# === search mode on the empty home: step cards hidden, waves + headline centered above the keyboard ===
+echo "--- search-focused empty home ---"
+sbox=$(find_xy search_box_card)
+echo "search box at: $sbox"
+[ -n "$sbox" ] && adb shell input tap $sbox
+sleep 5
+shot 23-search-focused.png
+adb shell uiautomator dump /sdcard/sm.xml >/dev/null 2>&1 || true
+adb pull /sdcard/sm.xml /tmp/sm.xml >/dev/null 2>&1 || true
+sm_step1=$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/sm.xml', encoding='utf-8', errors='ignore').read()
+waves = re.search(r'onboarding_waves"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+print(('step1:PRESENT' if 'onboarding_step_1' in xml else 'step1:hidden') + (' waves:MISSING' if not waves else ' waves:%s' % (waves.groups(),)))
+PYEOF
+)
+echo "SEARCHMODE $sm_step1"
+case "$sm_step1" in
+  step1:hidden*waves:*) echo "SEARCHMODE_CARDS=hidden, waves visible (ok)" ;;
+  *) note_fail "search mode on empty home wrong: $sm_step1" ;;
+esac
+# close the keyboard: the step cards must come back
+adb shell input keyevent 4
+sleep 3
+shot 23b-search-closed.png
+adb shell uiautomator dump /sdcard/sm2.xml >/dev/null 2>&1 || true
+adb pull /sdcard/sm2.xml /tmp/sm2.xml >/dev/null 2>&1 || true
+if grep -q 'onboarding_step_1' /tmp/sm2.xml; then
+  echo "SEARCHMODE_RESTORED=cards visible again (ok)"
+else
+  note_fail "step cards did not return after closing search"
+fi
+
 # === add station 1 ===
 echo "--- add station 1 ---"
 search_and_tap_result 0 || true
