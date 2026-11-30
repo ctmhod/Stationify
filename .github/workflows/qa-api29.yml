@@ -1,0 +1,49 @@
+name: API 29 launch check (throwaway)
+on:
+  push:
+    branches: [api29-check]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download released APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir apk
+          gh release download v0.2.11 -R ctmhod/Stationify -p '*x86_64.apk' -D apk
+          ls -l apk
+      - name: Launch on API 29
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 3072
+          disable-animations: true
+          script: |
+            mkdir -p out; R=out/report.txt
+            adb install -r apk/*x86_64.apk > out/install.txt 2>&1; cat out/install.txt | tee -a $R
+            for p in ACCESS_FINE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant com.ctmhod.stationify android.permission.$p >/dev/null 2>&1 || true; done
+            adb logcat -c
+            adb shell monkey -p com.ctmhod.stationify -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+            sleep 25
+            adb logcat -d > out/logcat.txt
+            adb exec-out screencap -p > out/launch.png
+            if adb shell pidof com.ctmhod.stationify | grep -q .; then echo "ALIVE" | tee -a $R; else echo "PROCESS DEAD" | tee -a $R; fi
+            if grep -q "FATAL EXCEPTION" out/logcat.txt; then echo "FATAL" | tee -a $R; grep -A25 "FATAL EXCEPTION" out/logcat.txt | head -40 | tee -a $R; else echo "NO FATAL" | tee -a $R; fi
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api29-out
+          path: out
