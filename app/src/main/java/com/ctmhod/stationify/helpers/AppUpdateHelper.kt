@@ -40,7 +40,7 @@ object AppUpdateHelper {
 
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/ctmhod/Stationify/releases/latest"
 
-    data class ReleaseInfo(val versionName: String, val apkUrl: String, val apkName: String)
+    data class ReleaseInfo(val versionName: String, val apkUrl: String, val apkName: String, val sizeBytes: Long = 0L)
 
     /* Fetches the latest release. Returns null on any error. */
     fun fetchLatestRelease(): ReleaseInfo? {
@@ -66,7 +66,7 @@ object AppUpdateHelper {
                 val rank = if (name.contains("arm64")) 0 else if (name.contains("universal")) 1 else 2
                 if (rank < bestRank) {
                     bestRank = rank
-                    best = ReleaseInfo(tag, asset.getString("browser_download_url"), name)
+                    best = ReleaseInfo(tag, asset.getString("browser_download_url"), name, asset.optLong("size", 0L))
                 }
             }
             if (best != null) return best
@@ -97,6 +97,7 @@ object AppUpdateHelper {
     @Volatile var listener: Listener? = null
     @Volatile private var job: Job? = null
     @Volatile var progress: Int = -1
+    @Volatile var downloadingTag: String = ""
         private set
     /* A finished download nobody has installed yet, or an install waiting for the unknown-apps permission */
     @Volatile var pendingInstall: File? = null
@@ -138,6 +139,7 @@ object AppUpdateHelper {
     @Synchronized
     fun startDownload(context: Context, release: ReleaseInfo): Boolean {
         if (isDownloading) return false
+        downloadingTag = release.versionName
         val appContext: Context = context.applicationContext
         val target: File = apkFile(appContext, release.versionName)
         cleanup(appContext, null)
@@ -280,25 +282,29 @@ class AppUpdateFlow(private val activity: Activity) {
     private fun showLatest() {
         MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
             .setTitle(R.string.dialog_update_latest_title)
-            .setMessage(activity.getString(R.string.dialog_update_latest_message))
-            .setPositiveButton(R.string.dialog_update_ok, null)
+            .setMessage(R.string.dialog_update_latest_message)
+            .setNegativeButton(R.string.dialog_update_close, null)
             .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }
 
     private fun showError() {
         MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
-            .setTitle(R.string.dialog_update_error_title)
+            .setTitle(R.string.dialog_update_latest_title)
             .setMessage(R.string.dialog_update_error_message)
-            .setPositiveButton(R.string.dialog_update_ok, null)
+            .setPositiveButton(R.string.dialog_update_retry) { _, _ -> check() }
+            .setNegativeButton(R.string.dialog_update_close, null)
             .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }
 
     private fun showUpdateAvailable(release: AppUpdateHelper.ReleaseInfo) {
         MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
-            .setTitle(R.string.dialog_update_available_title)
-            .setMessage(activity.getString(R.string.dialog_update_available_message, release.versionName, BuildConfig.VERSION_NAME))
+            .setTitle(R.string.dialog_update_latest_title)
+            .setMessage(
+                "Update available: v${release.versionName}" +
+                    if (release.sizeBytes > 0) String.format(java.util.Locale.US, " (%.1f MB)", release.sizeBytes / 1048576f) else ""
+            )
             .setPositiveButton(R.string.dialog_update_download) { _, _ -> startOrJoin(release) }
-            .setNegativeButton(R.string.dialog_update_cancel, null)
+            .setNegativeButton(R.string.dialog_update_close, null)
             .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
     }
 
@@ -321,11 +327,15 @@ class AppUpdateFlow(private val activity: Activity) {
         progressBar = bar; progressText = text
         val current: Int = AppUpdateHelper.progress
         bar.isIndeterminate = current < 0
-        if (current >= 0) { bar.progress = current; text.text = "$current %" }
-        else text.text = activity.getString(R.string.dialog_update_downloading)
+        if (current >= 0) { bar.progress = current; text.text = "Downloading v${AppUpdateHelper.downloadingTag}... $current%" }
+        else text.text = "Downloading v${AppUpdateHelper.downloadingTag}..."
         downloadDialog = MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
-            .setTitle(R.string.dialog_update_available_title)
+            .setTitle(R.string.dialog_update_latest_title)
             .setView(dialogView)
+            .setNegativeButton(R.string.dialog_update_cancel) { _, _ ->
+                AppUpdateHelper.listener = null
+                AppUpdateHelper.cancelDownload(activity)
+            }
             .setCancelable(true)
             .setOnCancelListener {
                 AppUpdateHelper.listener = null
@@ -337,7 +347,7 @@ class AppUpdateFlow(private val activity: Activity) {
             override fun onProgress(percent: Int) {
                 bar.isIndeterminate = false
                 bar.progress = percent
-                text.text = "$percent %"
+                text.text = "Downloading v${AppUpdateHelper.downloadingTag}... $percent%"
             }
             override fun onDone(file: File) {
                 AppUpdateHelper.listener = null

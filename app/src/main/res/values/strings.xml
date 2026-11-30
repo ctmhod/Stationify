@@ -251,7 +251,7 @@
     <string name="pref_source_code_summary">github.com/ctmhod/Stationify</string>
     <string name="pref_contact_title">Contact developer</string>
     <string name="pref_contact_summary">@ctmhod on Telegram</string>
-    <string name="dialog_update_checking_title">Check for updates</string>
+    <string name="dialog_update_checking_title">Check updates</string>
     <string name="dialog_update_checking_message">Checking for updates...</string>
     <string name="dialog_update_latest_title">Check updates</string>
     <string name="dialog_update_latest_message">You are on the latest version</string>
@@ -260,10 +260,12 @@
     <string name="dialog_update_download">Download</string>
     <string name="dialog_update_cancel">Cancel</string>
     <string name="dialog_update_ok">OK</string>
+    <string name="dialog_update_close">Close</string>
+    <string name="dialog_update_retry">Retry</string>
     <string name="dialog_update_downloading">Downloading update...</string>
     <string name="dialog_update_ready">The update is ready. Tap Install on the next screen.</string>
     <string name="dialog_update_error_title">Update check failed</string>
-    <string name="dialog_update_error_message">Could not check for updates. Please check your internet connection and try again.</string>
+    <string name="dialog_update_error_message">Could not check for updates. Check your connection and try again.</string>
     <string name="dialog_update_install_permission_title">Allow installation</string>
     <string name="dialog_update_install_permission_message">To install the update, allow Stationify to install other apps. Open Settings?</string>
     <string name="dialog_update_open_settings">Open Settings</string>
