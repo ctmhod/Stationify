@@ -129,7 +129,17 @@ adb install -r app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 
 # === empty-home layout: content must sit slightly above center ===
 adb shell am start -n com.ctmhod.stationify/.MainActivity
-sleep 10
+# flash regression: in the first seconds after launch the sheet must never appear on an empty home
+flash_seen=""
+for i in $(seq 1 10); do
+  [ "$(sheet_visible)" = "yes" ] && { flash_seen=1; break; }
+  sleep 1
+done
+if [ -n "$flash_seen" ]; then
+  note_fail "mini-player sheet flashed after launch (want hidden from the start)"
+else
+  echo "SHEET_AT_LAUNCH=hidden (ok, no flash)"
+fi
 shot 20-empty-home.png
 # the black mini-player sheet must NOT be visible on an empty home
 if [ "$(sheet_visible)" = "yes" ]; then
@@ -176,10 +186,11 @@ echo "sheet play/stop button at: $playxy"
 [ -n "$playxy" ] && adb shell input tap $playxy
 sleep 6
 shot 21c-stopped.png
+# steady state (unchanged from v0.2.5): with a station in the collection, the sheet stays visible even when stopped
 if [ "$(sheet_visible)" = "yes" ]; then
-  note_fail "mini-player sheet still visible after stop (want hidden)"
+  echo "SHEET_AFTER_STOP=visible (ok, steady state preserved)"
 else
-  echo "SHEET_AFTER_STOP=hidden (ok)"
+  note_fail "mini-player sheet hidden after stop with a station present (steady state changed)"
 fi
 count1=$(station_count)
 echo "station count after add 1: $count1 (want 1)"
