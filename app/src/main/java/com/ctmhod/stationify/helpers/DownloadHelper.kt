@@ -320,7 +320,7 @@ object DownloadHelper {
     }
 
 
-    /* Checks if a given download ID represents a finished download */
+    /* Checks if a given download ID is still in flight (pending, running or paused - a paused or queued download is not finished) */
     private fun isDownloadActive(downloadId: Long): Boolean {
         var downloadStatus: Int = -1
         val cursor: Cursor = downloadManager.query(DownloadManager.Query().setFilterById(downloadId))
@@ -328,7 +328,16 @@ object DownloadHelper {
             cursor.moveToFirst()
             downloadStatus = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS))
         }
-        return downloadStatus == DownloadManager.STATUS_RUNNING
+        return downloadStatus == DownloadManager.STATUS_RUNNING ||
+                downloadStatus == DownloadManager.STATUS_PENDING ||
+                downloadStatus == DownloadManager.STATUS_PAUSED
+    }
+
+    /* True while at least one stored download ID is still active in DownloadManager; stale IDs (cancelled, failed, missed completion) are pruned from the stored list, so the progress bar cannot get stuck on them */
+    fun hasActiveDownloads(context: Context): Boolean {
+        initialize(context)
+        activeDownloads = getActiveDownloads()
+        return activeDownloads.isNotEmpty()
     }
 
 
