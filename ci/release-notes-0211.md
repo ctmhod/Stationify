@@ -1,0 +1,1 @@
+- Fixed: deleting the station that is playing now stops playback right away, the play button flips back to the triangle, and the mini player no longer keeps the deleted station
