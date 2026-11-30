@@ -586,7 +586,9 @@ class PlayerService(): MediaBrowserServiceCompat() {
             // wait for result and update collection
             collection = deferred.await()
             // the currently loaded station was removed from the collection: stop playback and clear the media notification
-            if (station.isValid() && !CollectionHelper.getStation(collection, station.uuid).isValid()) {
+            // (strict position check: getStation falls back to the first station when the uuid is gone,
+            // so an isValid() check on its result would never fire while other stations remain)
+            if (station.isValid() && CollectionHelper.getStationPosition(collection, station.uuid) == -1) {
                 LogHelper.i(TAG, "Currently loaded station is no longer in the collection. Stopping playback.")
                 station = Station()
                 playerState.stationUuid = String()
