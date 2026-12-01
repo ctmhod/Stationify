@@ -4,6 +4,9 @@ apply plugin: 'kotlin-parcelize'
 
 
 android {
+    buildFeatures {
+        buildConfig true
+    }
     namespace 'com.ctmhod.stationify'
     compileSdk 36
     // buildToolsVersion is optional because the plugin uses a recommended version by default
