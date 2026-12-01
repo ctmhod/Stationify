@@ -1,0 +1,3 @@
+- Updated for the latest Android version: the app now targets Android 16 and follows its newer security rules, so the Play Protect "outdated app" warning goes away.
+- Fixed a crash that could happen when the playback notification appeared on Android 14 and newer.
+- Better edge-to-edge display on new phones.
