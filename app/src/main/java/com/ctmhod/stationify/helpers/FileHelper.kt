@@ -284,6 +284,9 @@ object FileHelper {
                     // ignore - best effort only
                 }
             }
+            else -> {
+                // blank file: return the empty default collection
+            }
         }
         return collection
     }
