@@ -394,9 +394,6 @@ class PlayerService(): MediaBrowserServiceCompat() {
             // start/pause: adb shell input keyevent 85
             // next: adb shell input keyevent 87
             // prev: adb shell input keyevent 88
-            override fun stop(reset: Boolean) {
-                stop()
-            }
             override fun stop() {
                 // a user-requested stop must also drop playWhenReady, otherwise the keep-alive watchdog
                 // sees a stopped-but-"wanted" stream (ExoPlayer stop() keeps playWhenReady=true) and
