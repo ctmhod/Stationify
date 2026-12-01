@@ -87,11 +87,9 @@ object ShortcutHelper {
     /* Create shortcut icon */
     private fun createShortcutIcon(context: Context, stationImage: String, stationImageColor: Int): IconCompat {
         val stationImageBitmap: Bitmap = ImageHelper.getScaledStationImage(context, stationImage,192)
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            IconCompat.createWithAdaptiveBitmap(ImageHelper.createSquareImage(context, stationImageBitmap, stationImageColor, 192, true))
-        } else {
-            IconCompat.createWithAdaptiveBitmap(ImageHelper.createSquareImage(context, stationImageBitmap, stationImageColor, 192, false))
-        }
+        val square: Bitmap = ImageHelper.createSquareImage(context, stationImageBitmap, stationImageColor, 192, Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+            ?: stationImageBitmap
+        return IconCompat.createWithAdaptiveBitmap(square)
     }
 
 }
