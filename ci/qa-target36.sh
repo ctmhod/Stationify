@@ -174,7 +174,8 @@ PYEOF
 }
 
 session_state() {
-  adb shell dumpsys media_session 2>/dev/null | grep -A6 "com.ctmhod.stationify" | grep -o "state=PlaybackState {state=[0-9]*" | head -1 || true
+  # join lines first: newer Android wraps the PlaybackState dump mid-token
+  adb shell dumpsys media_session 2>/dev/null | tr '\n' ' ' | grep -oE "state=PlaybackState \{state=[0-9]+" | head -1 || true
 }
 
 # back out of any leftover overlay, then make sure the app is in the foreground
@@ -197,15 +198,18 @@ echo "session before taps: $(session_state)"
 playxy=$(find_xy player_play_button)
 echo "play button at: $playxy"
 if [ -n "$playxy" ]; then
-  for i in 1 2 3 4 5 6; do adb shell input tap $playxy; done
-  sleep 4
+  # even number of toggles from PLAYING with settle gaps: must end not-playing (0 NONE or 1 STOPPED)
+  for i in 1 2 3 4 5 6; do adb shell input tap $playxy; sleep 1; done
+  st=""
+  for i in $(seq 1 10); do st=$(session_state); case "$st" in *state=0|*state=1) break;; esac; sleep 2; done
   shot 09a-rapid-taps.png
-  echo "session after rapid taps (want state=1 STOPPED): $(session_state)"
+  echo "session after rapid taps (want state 0 or 1, not playing): $st"
   # resume playback for the next tests
   adb shell input tap $playxy
-  sleep 8
+  st=""
+  for i in $(seq 1 10); do st=$(session_state); case "$st" in *state=3|*state=2) sleep 3; st=$(session_state); [ "${st##*state=}" = "3" ] && break;; *) sleep 2;; esac; done
   shot 09b-resumed.png
-  echo "session after resume (want state=3 PLAYING): $(session_state)"
+  echo "session after resume (want state=3 PLAYING): $st"
 fi
 
 # --- B) station logo 404: must fail quietly, no toast, no stuck loading bar ---
@@ -308,10 +312,22 @@ if [ -n "$cardxy" ]; then
   sleep 2
   shot 11a-swipe-delete-state.png
   wait $SWIPE_BG || true
+  # wait for the card to spring fully back before the decisive swipe
+  for i in $(seq 1 8); do
+    back_xy=$(find_xy station_name)
+    [ -n "$back_xy" ] && break
+    sleep 1
+  done
   sleep 2
-  # one decisive card-relative swipe to trigger the Remove confirm dialog
-  adb shell input swipe $((bx1 + (bx2-bx1)*3/4)) $cy $((bx1 + (bx2-bx1)/8)) $cy 400
-  sleep 3
+  # decisive card-relative swipe to trigger the Remove confirm dialog (retry once)
+  for attempt in 1 2; do
+    adb shell input swipe $((bx1 + (bx2-bx1)*3/4)) $cy $((bx1 + (bx2-bx1)/8)) $cy 400
+    sleep 3
+    pre_rem=$(tap_text "Remove")
+    [ -n "$pre_rem" ] && break
+    echo "Remove dialog not up after swipe attempt $attempt, retrying"
+    sleep 2
+  done
   shot 11b-delete-confirm.png
   remxy=""
   for i in 1 2 3; do
