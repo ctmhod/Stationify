@@ -57,6 +57,13 @@ class MainActivity: AppCompatActivity() {
         // set up views
         setContentView(R.layout.activity_main)
 
+        // edge-to-edge (targetSdk 35+): keep content below the status bar and above the nav bar
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_view)) { v, insets ->
+            val i = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            androidx.core.view.WindowInsetsCompat.CONSUMED
+        }
+
         // remove update files left over from an earlier in-app update
         com.ctmhod.stationify.helpers.AppUpdateHelper.cleanupInstalled(applicationContext)
 
