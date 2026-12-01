@@ -174,8 +174,8 @@ PYEOF
 }
 
 session_state() {
-  # join lines first: newer Android wraps the PlaybackState dump mid-token
-  adb shell dumpsys media_session 2>/dev/null | tr '\n' ' ' | grep -oE "state=PlaybackState \{state=[0-9]+" | head -1 || true
+  # join lines first: newer Android wraps the PlaybackState dump mid-token; spacing varies by API
+  adb shell dumpsys media_session 2>/dev/null | tr '\n' ' ' | grep -oE "PlaybackState ?\{state=[0-9]+" | head -1 || true
 }
 
 # back out of any leftover overlay, then make sure the app is in the foreground
@@ -195,11 +195,12 @@ if [ "$(session_state)" != "state=PlaybackState {state=3" ]; then
   sleep 10
 fi
 echo "session before taps: $(session_state)"
+adb shell dumpsys media_session > "$SHOTS/media-session.txt" 2>/dev/null || true
 playxy=$(find_xy player_play_button)
 echo "play button at: $playxy"
 if [ -n "$playxy" ]; then
-  # even number of toggles from PLAYING with settle gaps: must end not-playing (0 NONE or 1 STOPPED)
-  for i in 1 2 3 4 5 6; do adb shell input tap $playxy; sleep 1; done
+  # odd number of toggles from PLAYING with settle gaps: must end not-playing (0 NONE or 1 STOPPED)
+  for i in 1 2 3 4 5; do adb shell input tap $playxy; sleep 1; done
   st=""
   for i in $(seq 1 10); do st=$(session_state); case "$st" in *state=0|*state=1) break;; esac; sleep 2; done
   shot 09a-rapid-taps.png
