@@ -174,8 +174,9 @@ PYEOF
 }
 
 session_state() {
-  # join lines first: newer Android wraps the PlaybackState dump mid-token; spacing varies by API
-  adb shell dumpsys media_session 2>/dev/null | tr '\n' ' ' | grep -oE "PlaybackState ?\{state=[0-9]+" | head -1 || true
+  # prints just the state digit. Format varies: state=3 on older APIs, state=PLAYING(3) on API 36.
+  adb shell dumpsys media_session 2>/dev/null | tr '\n' ' ' \
+    | grep -oE "PlaybackState ?\{state=([A-Z]+\()?[0-9]+" | head -1 | grep -oE "[0-9]+$" || true
 }
 
 # back out of any leftover overlay, then make sure the app is in the foreground
@@ -188,7 +189,7 @@ sleep 5
 echo "--- A) rapid taps ---"
 echo "session before A: $(session_state)"
 # ensure playback is running: tap the station card if not playing
-if [ "$(session_state)" != "state=PlaybackState {state=3" ]; then
+if [ "$(session_state)" != "3" ]; then
   cardxy=$(find_xy station_name)
   echo "card at: $cardxy (tapping to start playback)"
   [ -n "$cardxy" ] && adb shell input tap $cardxy
@@ -202,13 +203,13 @@ if [ -n "$playxy" ]; then
   # odd number of toggles from PLAYING with settle gaps: must end not-playing (0 NONE or 1 STOPPED)
   for i in 1 2 3 4 5; do adb shell input tap $playxy; sleep 1; done
   st=""
-  for i in $(seq 1 10); do st=$(session_state); case "$st" in *state=0|*state=1) break;; esac; sleep 2; done
+  for i in $(seq 1 10); do st=$(session_state); case "$st" in 0|1) break;; esac; sleep 2; done
   shot 09a-rapid-taps.png
   echo "session after rapid taps (want state 0 or 1, not playing): $st"
   # resume playback for the next tests
   adb shell input tap $playxy
   st=""
-  for i in $(seq 1 10); do st=$(session_state); case "$st" in *state=3|*state=2) sleep 3; st=$(session_state); [ "${st##*state=}" = "3" ] && break;; *) sleep 2;; esac; done
+  for i in $(seq 1 10); do st=$(session_state); case "$st" in 2) sleep 3;; 3) break;; *) sleep 2;; esac; done
   shot 09b-resumed.png
   echo "session after resume (want state=3 PLAYING): $st"
 fi
@@ -296,14 +297,14 @@ echo "card at: $cardxy"
 if [ -n "$cardxy" ]; then
   cy=$(echo $cardxy | cut -d' ' -f2)
   # make sure it is playing before deletion (poll up to ~60s)
-  if [ "$(session_state)" != "state=PlaybackState {state=3" ]; then
+  if [ "$(session_state)" != "3" ]; then
     adb shell input tap $cardxy
   fi
   for i in $(seq 1 12); do
-    [ "$(session_state)" = "state=PlaybackState {state=3" ] && break
+    [ "$(session_state)" = "3" ] && break
     sleep 5
   done
-  echo "session before delete (want state=3): $(session_state)"
+  echo "session before delete (want 3): $(session_state)"
   shot 11-pre-delete-playing.png
   read bx1 bx2 <<<"$(card_bounds station_card)"
   [ -z "${bx1:-}" ] && { bx1=0; bx2=804; }
@@ -340,7 +341,7 @@ if [ -n "$cardxy" ]; then
   [ -n "$remxy" ] && adb shell input tap $remxy
   sleep 6
   shot 11c-after-delete.png
-  echo "session after deleting playing station (want state=1 or none): $(session_state)"
+  echo "session after deleting playing station (want 0 or 1): $(session_state)"
   echo "notifications still posted by the app (want 0):"
   adb shell dumpsys notification 2>/dev/null > "$SHOTS/notification-dump.txt" || true
   grep -c "NotificationRecord.*pkg=com.ctmhod.stationify " "$SHOTS/notification-dump.txt" || true
