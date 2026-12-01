@@ -116,6 +116,7 @@ class PlayerFragment: Fragment(), CoroutineScope,
     private var searchActive: Boolean = false
     private var lastPlayButtonTapTime: Long = 0L
     private var pendingPlaybackAfterBatteryPrompt: Pair<String, Int>? = null
+    private var pendingPlaybackAfterNotifPrompt: Pair<String, Int>? = null
     private lateinit var searchResultsContainer: View
     private lateinit var searchProgress: ProgressBar
     private lateinit var searchNoResults: MaterialTextView
@@ -279,6 +280,14 @@ class PlayerFragment: Fragment(), CoroutineScope,
     }
 
 
+    /* Notification permission (Android 13+): playback continues either way, notification just stays hidden if denied */
+    private val requestNotifPermissionLauncher = registerForActivityResult(RequestPermission()) {
+        val pending: Pair<String, Int>? = pendingPlaybackAfterNotifPrompt
+        pendingPlaybackAfterNotifPrompt = null
+        if (pending != null) startPlaybackWithBatteryCheck(pending.first, pending.second)
+    }
+
+
 
 
     /* Sets up the always-visible station search box and its result list */
@@ -331,6 +340,12 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
     /* Asks for the unrestricted battery permission before the first playback, then plays */
     private fun startPlaybackWithBatteryCheck(stationUuid: String, playbackState: Int) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(activity as Context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            pendingPlaybackAfterNotifPrompt = Pair(stationUuid, playbackState)
+            requestNotifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
         val powerManager: PowerManager = (activity as Context).getSystemService(Context.POWER_SERVICE) as PowerManager
         if (powerManager.isIgnoringBatteryOptimizations((activity as Context).packageName)) {
             playStation(stationUuid, playbackState)
@@ -581,9 +596,10 @@ class PlayerFragment: Fragment(), CoroutineScope,
 
     /* Check permissions and start image picker */
     private fun pickImage() {
-        if (ContextCompat.checkSelfPermission(activity as Context, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            // permission READ_EXTERNAL_STORAGE not granted - request permission
-            requestPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+        val storagePermission: String = if (android.os.Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
+        if (ContextCompat.checkSelfPermission(activity as Context, storagePermission) != PackageManager.PERMISSION_GRANTED) {
+            // storage permission not granted - request permission
+            requestPermissionLauncher.launch(storagePermission)
         } else {
             // permission READ_EXTERNAL_STORAGE granted - get system picker for images
             val pickImageIntent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
