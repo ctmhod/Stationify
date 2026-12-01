@@ -143,6 +143,20 @@ if m:
 PYEOF
 }
 
+# helper: print left and right bounds of first node with given resource-id
+card_bounds() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 || true
+  RID="$1" python3 - <<'PYEOF'
+import re, os
+rid = os.environ['RID']
+xml = open('/tmp/ui.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="com\.ctmhod\.stationify:id/%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % rid, xml)
+if m:
+    print(m.group(1), m.group(3))
+PYEOF
+}
+
 # helper: print center of first node whose text matches
 tap_text() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
@@ -286,15 +300,17 @@ if [ -n "$cardxy" ]; then
   done
   echo "session before delete (want state=3): $(session_state)"
   shot 11-pre-delete-playing.png
+  read bx1 bx2 <<<"$(card_bounds station_card)"
+  [ -z "${bx1:-}" ] && { bx1=0; bx2=804; }
   # slow partial swipe: capture the new swipe-delete look
-  adb shell input swipe 1000 $cy 600 $cy 3000 &
+  adb shell input swipe $((bx1 + (bx2-bx1)*3/4)) $cy $((bx1 + (bx2-bx1)/3)) $cy 3000 &
   SWIPE_BG=$!
   sleep 2
   shot 11a-swipe-delete-state.png
   wait $SWIPE_BG || true
   sleep 2
-  # full fast swipe to delete
-  adb shell input swipe 1000 $cy 200 $cy 300
+  # one decisive card-relative swipe to trigger the Remove confirm dialog
+  adb shell input swipe $((bx1 + (bx2-bx1)*3/4)) $cy $((bx1 + (bx2-bx1)/8)) $cy 400
   sleep 3
   shot 11b-delete-confirm.png
   remxy=""
