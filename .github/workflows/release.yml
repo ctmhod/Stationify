@@ -48,7 +48,9 @@ jobs:
       - uses: gradle/gradle-build-action@v2
 
       - name: Build debug APK
-        run: bash ./gradlew assembleDebug
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          bash ./gradlew assembleDebug
 
       - name: Enable KVM
         run: |
@@ -111,6 +113,7 @@ jobs:
       - name: Build 0.0.1 QA APK
         run: |
           sed -i "s/versionName '[0-9.]*'/versionName '0.0.1'/" app/build.gradle
+          export JAVA_HOME="$JAVA_HOME_17_X64"
           bash ./gradlew assembleDebug
 
       - name: Run update-flow QA (update available)
