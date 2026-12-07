@@ -62,8 +62,10 @@ object AppUpdateHelper {
                 val asset = assets.getJSONObject(i)
                 val name = asset.optString("name")
                 if (!name.endsWith(".apk")) continue
-                // Releases ship per-ABI APKs; prefer arm64-v8a
-                val rank = if (name.contains("arm64")) 0 else 1
+                // Current releases ship ONE all-device APK (Stationify-v<version>.apk); accept the old per-ABI and universal names too
+                val rank = if (Regex("^Stationify-v[0-9.]+\\.apk$").matches(name)) 0
+                    else if (name.contains("arm64")) 1
+                    else if (name.contains("universal")) 2 else 3
                 if (rank < bestRank) {
                     bestRank = rank
                     best = ReleaseInfo(tag, asset.getString("browser_download_url"), name, asset.optLong("size", 0L))
