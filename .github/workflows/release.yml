@@ -188,7 +188,6 @@ jobs:
         run: |
           ls -la app/build/outputs/apk/release/
           mkdir -p out
-          cp app/build/outputs/apk/release/app-universal-release.apk "out/Stationify-v$VERSION-all-universal.apk"
           for abi in arm64-v8a armeabi-v7a x86 x86_64; do
             cp "app/build/outputs/apk/release/app-$abi-release.apk" "out/Stationify-v$VERSION-$abi.apk"
           done
@@ -205,10 +204,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp "$NOTES_FILE" /tmp/notes.md
+          cat >> /tmp/notes.md <<'EOF'
+
+Which APK should I install?
+- arm64-v8a: most phones made from about 2017 onward. Start here.
+- armeabi-v7a: older 32-bit phones.
+- x86 / x86_64: emulators and some tablets.
+EOF
           gh release create "v$VERSION" \
-            "out/Stationify-v$VERSION-all-universal.apk" \
             "out/Stationify-v$VERSION-arm64-v8a.apk" \
             "out/Stationify-v$VERSION-armeabi-v7a.apk" \
             "out/Stationify-v$VERSION-x86.apk" \
             "out/Stationify-v$VERSION-x86_64.apk" \
-            --title "Stationify v$VERSION" --notes-file "$NOTES_FILE" --target "$GITHUB_SHA"
+            --title "Stationify v$VERSION" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
