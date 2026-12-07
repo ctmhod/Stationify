@@ -60,11 +60,11 @@ html[data-theme=light] .icon{box-shadow:0 20px 50px rgba(0,0,0,.2)}
 <a class="gh" data-i="gh" href="https://github.com/ctmhod/Stationify">View on GitHub</a>
 </div>
 <div id="qrov"><div class="qr"><img src="qr.svg" alt="QR code to this page" width="160" height="160"><span data-i="scan">Scan to download</span></div></div>
-<footer><span data-i="foot">Open source · Android 10+ · Made with care</span></footer>
+<footer><span data-i="foot">No ads · Open source · Android 10+</span></footer>
 </main>
 <script>
-const T={en:{tag:"Simple internet radio for Android. Search, pick a station, listen.",dl:"Download for Android",full:"APK",lite:"Download Lite version",gh:"View on GitHub",scan:"Scan to download",showqr:"Show QR code",foot:"Open source · Android 10+ · Made with care",badge:"Latest release",btn:"العربية",title:"Stationify - Download"},
-ar:{tag:"راديو إنترنت بسيط لأندرويد. ابحث، ثم اختر محطة، واستمع.",dl:"تحميل للأندرويد",full:"ملف APK",lite:"تحميل النسخة الخفيفة",gh:"عرض على GitHub",scan:"امسح الرمز للتحميل",showqr:"عرض رمز QR",foot:"مفتوح المصدر · أندرويد 10+ · صُنع بعناية",badge:"أحدث إصدار",btn:"English",title:"Stationify - تحميل"}};
+const T={en:{tag:"Simple internet radio for Android. Search, pick a station, listen.",dl:"Download for Android",full:"APK",lite:"Download Lite version",gh:"View on GitHub",scan:"Scan to download",showqr:"Show QR code",foot:"No ads · Open source · Android 10+",badge:"Latest release",btn:"العربية",title:"Stationify - Download"},
+ar:{tag:"راديو إنترنت بسيط لأندرويد. ابحث، ثم اختر محطة، واستمع.",dl:"تحميل للأندرويد",full:"ملف APK",lite:"تحميل النسخة الخفيفة",gh:"عرض على GitHub",scan:"امسح الرمز للتحميل",showqr:"عرض رمز QR",foot:"بلا إعلانات · مفتوح المصدر · أندرويد 10+",badge:"أحدث إصدار",btn:"English",title:"Stationify - تحميل"}};
 let tagName="";
 function setLang(l){const t=T[l];document.documentElement.lang=l;document.documentElement.dir=l=="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
