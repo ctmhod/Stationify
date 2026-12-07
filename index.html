@@ -56,7 +56,7 @@ html[data-theme=light] .icon{box-shadow:0 20px 50px rgba(0,0,0,.2)}
 <h1>Stationify</h1>
 <p class="tag" data-i="tag">Simple internet radio for Android. Search, pick a station, listen.</p>
 <span class="badge">Latest release</span>
-<a class="btn" id="dl" href="https://github.com/ctmhod/Stationify/releases/latest"><span data-i="dl">Download for Android</span><small data-i="full">APK</small></a>
+<a class="btn" id="dl" download href="https://github.com/ctmhod/Stationify/releases/download/v0.2.13/Stationify-v0.2.13.apk"><span data-i="dl">Download for Android</span><small data-i="full">APK</small></a>
 <div class="links">
 
 <a class="gh" data-i="gh" href="https://github.com/ctmhod/Stationify">View on GitHub</a>
@@ -75,7 +75,7 @@ function setLang(l){const t=T[l];document.documentElement.lang=l;document.docume
 lang.onclick=()=>setLang(lang.dataset.l=="ar"?"en":"ar");
 fetch("https://api.github.com/repos/ctmhod/Stationify/releases/latest").then(r=>r.json()).then(j=>{
  const a=j.assets||[];const t=(j.tag_name||"").replace(/^v/i,"");
- const u=a.find(x=>x.name==="Stationify-"+t+".apk")||a.find(x=>/arm64-v8a\.apk$/.test(x.name))||a.find(x=>/universal\.apk$/.test(x.name));let l;
+ const u=a.find(x=>/\.apk$/.test(x.name));let l;
  if(u)dl.href=u.browser_download_url;
  if(j.tag_name){tagName=j.tag_name;setLang(lang.dataset.l)}
 }).catch(()=>{});
