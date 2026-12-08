@@ -1,0 +1,1 @@
+- The update dialog buttons ("Open download page", "Retry", "Close") are now neatly stacked with a clear frame, easier to tap.
