@@ -99,6 +99,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
     private val watchdogHandler: Handler = Handler(Looper.getMainLooper())
     private var watchdogLastPosition: Long = -1L
     private var watchdogStallTicks: Int = 0
+    private var watchdogRetries: Int = 0
     private var watchdogRunning: Boolean = false
 
     private val attributes = AudioAttributes.Builder()
@@ -311,7 +312,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
     }
 
 
-    /* "Keep the station playing": checks the stream every 10 seconds while the user wants playback */
+    /* "Keep the station playing": watches the stream every second while the user wants playback */
     private val watchdogRunnable: Runnable = object : Runnable {
         override fun run() {
             watchdogRunning = false
@@ -328,10 +329,15 @@ class PlayerService(): MediaBrowserServiceCompat() {
                     else -> position == watchdogLastPosition
                 }
                 watchdogLastPosition = position
-                if (stuck) { watchdogStallTicks++ } else { watchdogStallTicks = 0 }
-                // idle and ended are final; buffering and a frozen position get one more tick
-                if (state == Player.STATE_IDLE || state == Player.STATE_ENDED || watchdogStallTicks >= 2) {
+                if (stuck) { watchdogStallTicks++ } else { watchdogStallTicks = 0; watchdogRetries = 0 }
+                // A dropped stream (idle or ended) is retried at once the first time. Buffering and a frozen position get a few seconds (a brief hiccup is not a drop);
+                // if reconnecting did not help, wait longer each time (5 s, 10 s, 20 s) so a dead stream is not hammered.
+                val patience: Int = minOf(5 shl watchdogRetries, 20)
+                val idlePatience: Int = intArrayOf(1, 3, 10)[watchdogRetries]
+                val dropped: Boolean = state == Player.STATE_IDLE || state == Player.STATE_ENDED
+                if ((dropped && watchdogStallTicks >= idlePatience) || watchdogStallTicks >= patience) {
                     LogHelper.w(TAG, "Stream stalled (state $state). Reconnecting.")
+                    if (watchdogRetries < 2) watchdogRetries++
                     watchdogStallTicks = 0
                     watchdogLastPosition = -1L
                     preparePlayer(true)
@@ -361,6 +367,7 @@ class PlayerService(): MediaBrowserServiceCompat() {
         watchdogRunning = false
         watchdogHandler.removeCallbacks(watchdogRunnable)
         watchdogStallTicks = 0
+        watchdogRetries = 0
         watchdogLastPosition = -1L
         player.setWakeMode(C.WAKE_MODE_NONE)
     }
