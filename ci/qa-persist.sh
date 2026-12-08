@@ -146,11 +146,22 @@ sb=$(node_center search_box_card); adb shell input tap $sb; sleep 2
 adb shell input text "quran"; sleep 10; adb shell input keyevent 4; sleep 2
 list_results | tee -a "$R"
 first=$(list_results | head -1 | cut -f2,3 | tr '\t' ' ')
+list_results > /tmp/res.tsv
 adb shell input tap $first; sleep 12
 for w in DENY Deny ALLOW; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
 check 10-after-add
 reopen(){ adb shell am start -n $PKG/.MainActivity; sleep 8; for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done; }
 swipe_recents(){ adb shell input keyevent 187; sleep 3; shot "$1-recents.png"; adb shell input swipe 540 1000 540 100 200; sleep 2; adb shell input keyevent 3; sleep 2; }
+# F: add two more stations (Arabic names), then close from recents
+for pat in "OmniRadio" "Abdulbasit"; do
+  sb=$(node_center search_box_card); adb shell input tap $sb; sleep 2
+  adb shell input text "quran"; sleep 10; adb shell input keyevent 4; sleep 2
+  xy=$(list_results | grep "$pat" | head -1 | cut -f2,3 | tr '\t' ' ')
+  log "adding $pat at $xy"; [ -n "$xy" ] && { adb shell input tap $xy; sleep 12; }
+  for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
+done
+check 19-F-three-stations
+swipe_recents 19-F; reopen; check 19-F-three-after-recents-swipe
 # A: close with back button (activity finishes), while playing
 for i in 1 2 3; do adb shell input keyevent 4; sleep 1; done; sleep 3
 reopen; check 20-A-back-exit-playing
