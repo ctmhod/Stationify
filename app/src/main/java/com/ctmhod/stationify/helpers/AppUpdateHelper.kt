@@ -284,6 +284,44 @@ class AppUpdateFlow(private val activity: Activity) {
         if (AppUpdateHelper.isDownloading && downloadDialog?.isShowing != true) showProgress()
     }
 
+    private class UpdateButton(val textRes: Int, val primary: Boolean, val onClick: () -> Unit)
+
+    /* One look for every update dialog: main button filled, the rest framed, stacked full width. */
+    private fun stackedDialog(message: Int?, content: View?, buttons: List<UpdateButton>): AlertDialog {
+        val dp = activity.resources.displayMetrics.density
+        val col = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), (8 * dp).toInt())
+        }
+        if (content != null) col.addView(content)
+        val builder = MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
+            .setTitle(R.string.dialog_update_latest_title)
+        if (message != null) builder.setMessage(message)
+        val dialog = builder.setView(col).create()
+        for (btn in buttons) {
+            val b = com.google.android.material.button.MaterialButton(
+                activity, null,
+                if (btn.primary) com.google.android.material.R.attr.materialButtonStyle else com.google.android.material.R.attr.materialButtonOutlinedStyle
+            )
+            b.setText(btn.textRes)
+            b.isAllCaps = false
+            if (btn.primary) b.setTypeface(b.typeface, android.graphics.Typeface.BOLD) else b.strokeWidth = (1 * dp).toInt()
+            b.setOnClickListener { dialog.dismiss(); btn.onClick() }
+            val lp = android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()
+            )
+            lp.topMargin = (8 * dp).toInt()
+            col.addView(b, lp)
+        }
+        return dialog
+    }
+
+    private fun AlertDialog.showStyled(): AlertDialog {
+        show()
+        window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background)
+        return this
+    }
+
     /* Debug builds only: lets QA pose as an older version to see the update dialogs. */
     private fun installedVersionForCheck(): String =
         (if (BuildConfig.DEBUG) activity.intent?.getStringExtra("stationify_fake_version") else null) ?: BuildConfig.VERSION_NAME
