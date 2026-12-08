@@ -304,11 +304,12 @@ class AppUpdateFlow(private val activity: Activity) {
             .create()
         fun add(textRes: Int, bold: Boolean, action: () -> Unit) {
             val b = com.google.android.material.button.MaterialButton(
-                activity, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+                activity, null,
+                if (bold) com.google.android.material.R.attr.materialButtonStyle else com.google.android.material.R.attr.materialButtonOutlinedStyle
             )
             b.setText(textRes)
             b.isAllCaps = false
-            b.strokeWidth = ((if (bold) 2 else 1) * dp).toInt()
+            if (!bold) b.strokeWidth = (1 * dp).toInt()
             if (bold) b.setTypeface(b.typeface, android.graphics.Typeface.BOLD)
             b.setOnClickListener { dialog.dismiss(); action() }
             val lp = android.widget.LinearLayout.LayoutParams(
