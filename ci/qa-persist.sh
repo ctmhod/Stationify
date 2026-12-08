@@ -138,7 +138,7 @@ check(){  # $1 label
   sleep 5; shot "$1.png"; log "== $1: file stations=$(count) ; home cards: $(names)"
 }
 adb wait-for-device
-APK=$(ls app/build/outputs/apk/debug/*.apk | head -1); log "apk $APK"
+APK=$(ls app/build/outputs/apk/debug/*x86_64*.apk 2>/dev/null | head -1); [ -z "$APK" ] && APK=$(ls app/build/outputs/apk/debug/*.apk | head -1); log "apk $APK"
 adb install -r "$APK" | tee -a "$R"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell am start -n $PKG/.MainActivity; sleep 6

@@ -24,7 +24,9 @@ jobs:
       - uses: gradle/gradle-build-action@v2
 
       - name: Build debug APK
-        run: bash ./gradlew assembleDebug
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          bash ./gradlew assembleDebug
 
       - name: Enable KVM
         run: |
