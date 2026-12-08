@@ -149,23 +149,19 @@ first=$(list_results | head -1 | cut -f2,3 | tr '\t' ' ')
 adb shell input tap $first; sleep 12
 for w in DENY Deny ALLOW; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
 check 10-after-add
-adb shell input keyevent 3; sleep 3
-adb shell am force-stop $PKG; sleep 2
-adb shell am start -n $PKG/.MainActivity; sleep 8
-for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
-check 11-after-force-stop
-adb shell input keyevent 3; sleep 3
-adb shell am kill $PKG; sleep 2
-adb shell am start -n $PKG/.MainActivity; sleep 8
-for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
-check 12-after-process-kill
-adb install -r "$APK" | tee -a "$R"
-adb shell am start -n $PKG/.MainActivity; sleep 8
-for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
-check 13-after-update-install
-adb shell input keyevent 4; sleep 2
-adb shell am start -n $PKG/.MainActivity; sleep 5
-adb shell input keyevent 26; sleep 3; adb shell input keyevent 26; sleep 3; adb shell input keyevent 82
-check 14-after-screen-off
-adb logcat -d | grep -i "stationify\|Reading collection\|Error Reading\|Not saving" | tail -60 > "$OUT/logcat.txt"
-log "logcat errors:"; grep -i "error reading\|not saving\|not writing" "$OUT/logcat.txt" | tee -a "$R"
+reopen(){ adb shell am start -n $PKG/.MainActivity; sleep 8; for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done; }
+swipe_recents(){ adb shell input keyevent 187; sleep 3; shot "$1-recents.png"; adb shell input swipe 540 1000 540 100 200; sleep 2; adb shell input keyevent 3; sleep 2; }
+# A: close with back button (activity finishes), while playing
+for i in 1 2 3; do adb shell input keyevent 4; sleep 1; done; sleep 3
+reopen; check 20-A-back-exit-playing
+# B: swipe from recents while playing
+swipe_recents 21-B; adb shell pidof $PKG | tee -a "$R"; reopen; check 21-B-recents-swipe-playing
+# C: stop playback, then swipe from recents
+pc=$(node_center player_play_button); [ -n "$pc" ] && adb shell input tap $pc; sleep 3; shot 22-C-stopped.png
+swipe_recents 22-C; reopen; check 22-C-recents-swipe-stopped
+# D: back exit while stopped
+for i in 1 2 3; do adb shell input keyevent 4; sleep 1; done; sleep 3; reopen; check 23-D-back-exit-stopped
+# E: wait, background 2 min with doze-like app standby, then reopen
+adb shell am set-inactive $PKG true; adb shell am kill $PKG; sleep 5; reopen; check 24-E-standby-kill
+adb logcat -d | grep -i "stationify\|Reading collection\|Error Reading\|Not saving\|Collection" | tail -80 > "$OUT/logcat.txt"
+log "collection file:"; adb shell cat /sdcard/Android/data/$PKG/files/collection/collection.json | head -c 600 | tee -a "$R"; adb shell ls -la /sdcard/Android/data/$PKG/files/collection/ | tee -a "$R"
