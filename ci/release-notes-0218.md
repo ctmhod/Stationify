@@ -1,0 +1,3 @@
+- "Keep the station playing" now watches the stream every second instead of every 10 seconds, so a dropped station comes back almost at once.
+- A dropped stream is retried right away the first time. If it is only buffering or frozen, it waits a few seconds before reconnecting, so a short hiccup does not restart it. If reconnecting does not help, it waits longer each time (5, 10, then 20 seconds) so a dead station is not hammered.
+- The switch in Settings is unchanged and still pauses the checks when there is no network.
