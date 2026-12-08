@@ -40,7 +40,7 @@ object AppUpdateHelper {
 
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/ctmhod/Stationify/releases/latest"
 
-    const val DOWNLOAD_PAGE = "https://github.com/ctmhod/Stationify/releases/latest"
+    const val DOWNLOAD_PAGE = "https://ctmhod.github.io/Stationify/"
 
     data class ReleaseInfo(val versionName: String, val apkUrl: String, val apkName: String, val sizeBytes: Long = 0L)
 

@@ -37,7 +37,7 @@ grep -q 'text="Retry"' /tmp/u.xml && log "PASS failed check shows Retry" || log 
 grep -q 'text="Open download page"' /tmp/u.xml && log "PASS dialog offers Open download page" || log "FAIL no Open download page button"
 adb logcat -c
 tap "Open download page"; sleep 5; shot after-open-page
-adb logcat -d | grep -E "START u0|VIEW" | grep -i "ctmhod/Stationify/releases/latest" | head -3 > out/intent.txt
+adb logcat -d | grep -E "START u0|VIEW" | grep -i "ctmhod.github.io/Stationify" | head -3 > out/intent.txt
 [ -s out/intent.txt ] && log "PASS the releases page was opened" || log "FAIL no VIEW intent for the releases page seen"
 adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1; adb shell svc wifi enable
 adb logcat -d > out/logcat.txt
