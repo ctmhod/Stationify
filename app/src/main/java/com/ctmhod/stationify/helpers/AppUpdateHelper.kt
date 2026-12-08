@@ -292,13 +292,36 @@ class AppUpdateFlow(private val activity: Activity) {
     }
 
     private fun showError() {
-        MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
+        val dp = activity.resources.displayMetrics.density
+        val col = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), (8 * dp).toInt())
+        }
+        val dialog = MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
             .setTitle(R.string.dialog_update_latest_title)
             .setMessage(R.string.dialog_update_error_message)
-            .setPositiveButton(R.string.dialog_update_retry) { _, _ -> check() }
-            .setNeutralButton(R.string.dialog_update_open_page) { _, _ -> openDownloadPage() }
-            .setNegativeButton(R.string.dialog_update_close, null)
-            .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
+            .setView(col)
+            .create()
+        fun add(textRes: Int, bold: Boolean, action: () -> Unit) {
+            val b = com.google.android.material.button.MaterialButton(
+                activity, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            )
+            b.setText(textRes)
+            b.isAllCaps = false
+            b.strokeWidth = ((if (bold) 2 else 1) * dp).toInt()
+            if (bold) b.setTypeface(b.typeface, android.graphics.Typeface.BOLD)
+            b.setOnClickListener { dialog.dismiss(); action() }
+            val lp = android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()
+            )
+            lp.topMargin = (8 * dp).toInt()
+            col.addView(b, lp)
+        }
+        add(R.string.dialog_update_open_page, true) { openDownloadPage() }
+        add(R.string.dialog_update_retry, false) { check() }
+        add(R.string.dialog_update_close, false) { }
+        dialog.show()
+        dialog.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background)
     }
 
     /* Fallback for any failed update step: the page where the newest APK can be downloaded by hand */
