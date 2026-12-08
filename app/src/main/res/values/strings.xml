@@ -262,6 +262,7 @@
     <string name="dialog_update_ok">OK</string>
     <string name="dialog_update_close">Close</string>
     <string name="dialog_update_retry">Retry</string>
+    <string name="dialog_update_open_page">Open download page</string>
     <string name="dialog_update_downloading">Downloading update...</string>
     <string name="dialog_update_ready">The update is ready. Tap Install on the next screen.</string>
     <string name="dialog_update_error_title">Update check failed</string>

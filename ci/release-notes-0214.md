@@ -1,0 +1,1 @@
+- If the in-app update check or download fails, the dialog now has an "Open download page" button that opens the releases page, so you can always download the newest APK by hand.

@@ -40,6 +40,8 @@ object AppUpdateHelper {
 
     private const val LATEST_RELEASE_URL = "https://api.github.com/repos/ctmhod/Stationify/releases/latest"
 
+    const val DOWNLOAD_PAGE = "https://github.com/ctmhod/Stationify/releases/latest"
+
     data class ReleaseInfo(val versionName: String, val apkUrl: String, val apkName: String, val sizeBytes: Long = 0L)
 
     /* Fetches the latest release. Returns null on any error. */
@@ -294,8 +296,16 @@ class AppUpdateFlow(private val activity: Activity) {
             .setTitle(R.string.dialog_update_latest_title)
             .setMessage(R.string.dialog_update_error_message)
             .setPositiveButton(R.string.dialog_update_retry) { _, _ -> check() }
+            .setNeutralButton(R.string.dialog_update_open_page) { _, _ -> openDownloadPage() }
             .setNegativeButton(R.string.dialog_update_close, null)
             .show().also { it.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background) }
+    }
+
+    /* Fallback for any failed update step: the page where the newest APK can be downloaded by hand */
+    private fun openDownloadPage() {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdateHelper.DOWNLOAD_PAGE)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) { }
     }
 
     private fun showUpdateAvailable(release: AppUpdateHelper.ReleaseInfo) {
@@ -369,7 +379,7 @@ class AppUpdateFlow(private val activity: Activity) {
         dismissAll()
         if (AppUpdateHelper.canInstallPackages(activity)) {
             Toast.makeText(activity, R.string.dialog_update_ready, Toast.LENGTH_LONG).show()
-            AppUpdateHelper.installApk(activity, apk)
+            try { AppUpdateHelper.installApk(activity, apk) } catch (e: Exception) { showError() }
         } else {
             AppUpdateHelper.pendingInstall = apk
             permissionDialog = MaterialAlertDialogBuilder(activity, R.style.AlertDialogTheme)
