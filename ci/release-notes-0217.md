@@ -1,0 +1,3 @@
+- If the in-app update check or download fails, the dialog has an "Open download page" button that opens the Stationify website, so you can always get the newest APK by hand.
+- The dialog buttons ("Open download page", "Retry", "Close") are stacked, full width, with a clear main button and framed buttons, easier to tap.
+- All the update dialogs (update available, downloading, allow installation, latest version, failed) use the same stacked buttons with a filled main button and framed buttons.

@@ -257,6 +257,7 @@
     <string name="dialog_update_latest_message">You are on the latest version</string>
     <string name="dialog_update_available_title">Update available</string>
     <string name="dialog_update_available_message">Version %1$s is available. You have %2$s.\n\nDownload and install it now?</string>
+    <string name="dialog_update_available_short">A new version is available</string>
     <string name="dialog_update_download">Download</string>
     <string name="dialog_update_cancel">Cancel</string>
     <string name="dialog_update_ok">OK</string>

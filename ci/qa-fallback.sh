@@ -42,3 +42,18 @@ adb logcat -d | grep -E "START u0|VIEW" | grep -i "ctmhod.github.io/Stationify" 
 adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1; adb shell svc wifi enable
 adb logcat -d > out/logcat.txt
 grep -q "FATAL EXCEPTION" out/logcat.txt && log "FATAL" || log "NO FATAL"
+
+log "=== other update dialogs use the same buttons (posing as an older version)"
+sleep 12
+adb shell am force-stop $PK
+adb shell am start -n $PK/com.ctmhod.stationify.MainActivity --es stationify_fake_version 0.0.1 >/dev/null 2>&1; sleep 10
+tap "Settings"; sleep 4
+for i in $(seq 1 12); do has "Check updates" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 2; done
+tap "Check updates"; sleep 12
+dump; shot state-available
+grep -q 'text="Download"' /tmp/u.xml && log "PASS update available shows Download" || log "FAIL no Download button"
+tap "Download"; sleep 2; dump; shot state-downloading
+grep -q 'text="Cancel"' /tmp/u.xml && log "PASS downloading shows Cancel" || log "NOTE no Cancel (finished fast, or permission screen)"
+sleep 20; dump; shot state-after-download
+adb logcat -d > out/logcat2.txt
+grep -q "FATAL EXCEPTION" out/logcat2.txt && log "FATAL 2" || log "NO FATAL 2"
