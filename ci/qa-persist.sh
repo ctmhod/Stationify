@@ -152,16 +152,16 @@ check 10-after-add
 adb shell input keyevent 3; sleep 3
 adb shell am force-stop $PKG; sleep 2
 adb shell am start -n $PKG/.MainActivity; sleep 8
-adb shell input keyevent 4 2>/dev/null; sleep 1
+for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
 check 11-after-force-stop
 adb shell input keyevent 3; sleep 3
 adb shell am kill $PKG; sleep 2
 adb shell am start -n $PKG/.MainActivity; sleep 8
-adb shell input keyevent 4 2>/dev/null; sleep 1
+for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
 check 12-after-process-kill
 adb install -r "$APK" | tee -a "$R"
 adb shell am start -n $PKG/.MainActivity; sleep 8
-adb shell input keyevent 4 2>/dev/null; sleep 1
+for w in DENY Deny; do c=$(text_center $w); [ -n "$c" ] && { adb shell input tap $c; sleep 2; break; }; done
 check 13-after-update-install
 adb shell input keyevent 4; sleep 2
 adb shell am start -n $PKG/.MainActivity; sleep 5
