@@ -267,7 +267,12 @@ object FileHelper {
     fun readCollection(context: Context): Collection {
         LogHelper.v(TAG, "Reading collection - Thread: ${Thread.currentThread().name}")
         // get JSON from text file
-        val json: String = readTextFile(context, Keys.FOLDER_COLLECTION, Keys.COLLECTION_FILE)
+        var json: String = readTextFile(context, Keys.FOLDER_COLLECTION, Keys.COLLECTION_FILE)
+        // the main file is missing or empty but a backup exists: use the backup so saved stations do not vanish
+        if (json.isBlank()) {
+            val backup: String = readTextFile(context, Keys.FOLDER_COLLECTION, "${Keys.COLLECTION_FILE}.bak")
+            if (backup.isNotBlank()) { LogHelper.w(TAG, "Collection file empty - restoring from backup."); json = backup }
+        }
         var collection: Collection = Collection()
         when (json.isNotBlank()) {
             // convert JSON and return as collection
@@ -276,6 +281,12 @@ object FileHelper {
             } catch (e: Exception) {
                 LogHelper.e(TAG, "Error Reading collection.\nContent: $json")
                 e.printStackTrace()
+                try {
+                    val backup: String = readTextFile(context, Keys.FOLDER_COLLECTION, "${Keys.COLLECTION_FILE}.bak")
+                    if (backup.isNotBlank() && backup != json) collection = getCustomGson().fromJson(backup, collection::class.java)
+                } catch (backupReadError: Exception) {
+                    // ignore - best effort only
+                }
                 // keep the unreadable file for later recovery instead of losing the stations
                 try {
                     val folder: File? = context.getExternalFilesDir(Keys.FOLDER_COLLECTION)
@@ -502,7 +513,14 @@ object FileHelper {
     /* Writes given text to file on storage */
     private fun writeTextFile(context: Context, text: String, folder: String, fileName: String) {
         if (text.isNotBlank()) {
-            File(context.getExternalFilesDir(folder), fileName).writeText(text)
+            // write to a temporary file first, then swap it in: a reader or a crash never sees a half-written file
+            val target = File(context.getExternalFilesDir(folder), fileName)
+            val temp = File(target.parentFile, "$fileName.tmp")
+            temp.writeText(text)
+            if (!temp.renameTo(target)) {
+                target.writeText(text)
+                temp.delete()
+            }
         } else {
             LogHelper.w(TAG, "Writing text file $fileName failed. Empty text string text was provided.")
         }
