@@ -56,6 +56,9 @@ object FileHelper {
     /* Define log tag */
     private val TAG: String = LogHelper.makeLogTag(FileHelper::class.java)
 
+    /* Guards collection file reads and writes - playback state changes and the screen can save at the same time */
+    private val collectionFileLock: Any = Any()
+
 
     /* Return an InputStream for given Uri */
     fun getTextFileStream(context: Context, uri: Uri): InputStream? {
@@ -188,40 +191,40 @@ object FileHelper {
 
 
     /* Saves collection of radio stations as JSON text file */
-    fun saveCollection(context: Context, collection: Collection, lastSave: Date) {
+    fun saveCollection(context: Context, collection: Collection, lastSave: Date, allowEmpty: Boolean = false) {
         LogHelper.v(TAG, "Saving collection - Thread: ${Thread.currentThread().name}")
         val collectionSize: Int = collection.stations.size
-        // do not override an existing collection with an empty one - except when last station is deleted
-        if (collectionSize > 0 || PreferencesHelper.loadCollectionSize() == 1) {
-            // convert to JSON
-            val gson: Gson = getCustomGson()
-            var json: String = String()
+        // never replace the saved stations with an empty list - only deleting the last station may do that
+        if (collectionSize == 0 && !allowEmpty) {
+            LogHelper.w(TAG, "Not saving collection. Reason: refusing to overwrite the saved stations with an empty list.")
+            return
+        }
+        // convert to JSON
+        val gson: Gson = getCustomGson()
+        var json: String = String()
+        try {
+            json = gson.toJson(collection)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        if (json.isNotBlank()) {
+            // keep a backup copy of the previous collection file
             try {
-                json = gson.toJson(collection)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-            if (json.isNotBlank()) {
-                // keep a backup copy of the previous collection file
-                try {
-                    val folder: File? = context.getExternalFilesDir(Keys.FOLDER_COLLECTION)
-                    val currentFile = File(folder, Keys.COLLECTION_FILE)
-                    if (currentFile.exists() && currentFile.length() > 0) {
-                        currentFile.copyTo(File(folder, "${Keys.COLLECTION_FILE}.bak"), overwrite = true)
-                    }
-                } catch (e: Exception) {
-                    LogHelper.w(TAG, "Could not create collection backup.")
+                val folder: File? = context.getExternalFilesDir(Keys.FOLDER_COLLECTION)
+                val currentFile = File(folder, Keys.COLLECTION_FILE)
+                if (currentFile.exists() && currentFile.length() > 0) {
+                    currentFile.copyTo(File(folder, "${Keys.COLLECTION_FILE}.bak"), overwrite = true)
                 }
-                // write text file
-                writeTextFile(context, json, Keys.FOLDER_COLLECTION, Keys.COLLECTION_FILE)
-                // save modification date and collection size
-                PreferencesHelper.saveCollectionModificationDate(lastSave)
-                PreferencesHelper.saveCollectionSize(collectionSize)
-            } else {
-                LogHelper.w(TAG, "Not writing collection file. Reason: JSON string was completely empty.")
+            } catch (e: Exception) {
+                LogHelper.w(TAG, "Could not create collection backup.")
             }
+            // write text file - in one step, so a reader never sees a half-written file
+            writeCollectionFile(context, json)
+            // save modification date and collection size
+            PreferencesHelper.saveCollectionModificationDate(lastSave)
+            PreferencesHelper.saveCollectionSize(collectionSize)
         } else {
-            LogHelper.w(TAG, "Not saving collection. Reason: Trying to override an collection with more than one station")
+            LogHelper.w(TAG, "Not writing collection file. Reason: JSON string was completely empty.")
         }
     }
 
@@ -267,7 +270,15 @@ object FileHelper {
     fun readCollection(context: Context): Collection {
         LogHelper.v(TAG, "Reading collection - Thread: ${Thread.currentThread().name}")
         // get JSON from text file
-        val json: String = readTextFile(context, Keys.FOLDER_COLLECTION, Keys.COLLECTION_FILE)
+        var json: String = readTextFile(context, Keys.FOLDER_COLLECTION, Keys.COLLECTION_FILE)
+        // the main file is missing or empty but a backup exists: use the backup, so saved stations do not vanish
+        if (json.isBlank()) {
+            val backup: String = readTextFile(context, Keys.FOLDER_COLLECTION, "${Keys.COLLECTION_FILE}.bak")
+            if (backup.isNotBlank()) {
+                LogHelper.w(TAG, "Collection file is empty - reading the backup copy instead.")
+                json = backup
+            }
+        }
         var collection: Collection = Collection()
         when (json.isNotBlank()) {
             // convert JSON and return as collection
@@ -276,6 +287,16 @@ object FileHelper {
             } catch (e: Exception) {
                 LogHelper.e(TAG, "Error Reading collection.\nContent: $json")
                 e.printStackTrace()
+                // the file is unreadable: use the backup copy instead of showing an empty station list
+                try {
+                    val backup: String = readTextFile(context, Keys.FOLDER_COLLECTION, "${Keys.COLLECTION_FILE}.bak")
+                    if (backup.isNotBlank() && backup != json) {
+                        collection = getCustomGson().fromJson(backup, collection::class.java)
+                        LogHelper.w(TAG, "Unreadable collection file - restored the stations from the backup copy.")
+                    }
+                } catch (backupError: Exception) {
+                    // ignore - best effort only
+                }
                 // keep the unreadable file for later recovery instead of losing the stations
                 try {
                     val folder: File? = context.getExternalFilesDir(Keys.FOLDER_COLLECTION)
@@ -330,9 +351,9 @@ object FileHelper {
 
 
     /* Suspend function: Wrapper for saveCollection */
-    suspend fun saveCollectionSuspended(context: Context, collection: Collection, lastUpdate: Date) {
+    suspend fun saveCollectionSuspended(context: Context, collection: Collection, lastUpdate: Date, allowEmpty: Boolean = false) {
         return suspendCoroutine { cont ->
-            cont.resume(saveCollection(context, collection, lastUpdate))
+            cont.resume(saveCollection(context, collection, lastUpdate, allowEmpty))
         }
     }
 
@@ -496,6 +517,26 @@ object FileHelper {
             builder.append("\n") }
         stream.close()
         return builder.toString()
+    }
+
+
+    /* Writes the collection file in one step: the old file stays complete until the new one is ready */
+    private fun writeCollectionFile(context: Context, json: String) {
+        synchronized(collectionFileLock) {
+            val target: File = File(context.getExternalFilesDir(Keys.FOLDER_COLLECTION), Keys.COLLECTION_FILE)
+            val temp: File = File(target.parentFile, "${Keys.COLLECTION_FILE}.${System.nanoTime()}.tmp")
+            try {
+                temp.writeText(json)
+                // rename is atomic on the same file system - readers see the old file or the new one, never a mix
+                if (!temp.renameTo(target)) {
+                    target.writeText(json)
+                    temp.delete()
+                }
+            } catch (e: Exception) {
+                LogHelper.e(TAG, "Could not write the collection file: ${e.message}")
+                temp.delete()
+            }
+        }
     }
 
 
