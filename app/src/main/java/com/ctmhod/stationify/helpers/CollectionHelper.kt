@@ -343,7 +343,7 @@ object CollectionHelper {
 
 
     /* Saves collection of radio stations */
-    fun saveCollection (context: Context, collection: Collection, async: Boolean = true): Date {
+    fun saveCollection (context: Context, collection: Collection, async: Boolean = true, allowEmpty: Boolean = false): Date {
         LogHelper.v(TAG, "Saving collection of radio stations to storage. Async = ${async}. Size = ${collection.stations.size}")
         // get modification date
         val date: Date = Calendar.getInstance().time
@@ -353,14 +353,14 @@ object CollectionHelper {
             true -> {
                 CoroutineScope(IO).launch {
                     // save collection on background thread
-                    FileHelper.saveCollectionSuspended(context, collection, date)
+                    FileHelper.saveCollectionSuspended(context, collection, date, allowEmpty)
                     // broadcast collection update
                     sendCollectionBroadcast(context, date)
                 }
             }
             false -> {
                 // save collection
-                FileHelper.saveCollection(context, collection, date)
+                FileHelper.saveCollection(context, collection, date, allowEmpty)
                 // broadcast collection update
                 sendCollectionBroadcast(context, date)
             }
