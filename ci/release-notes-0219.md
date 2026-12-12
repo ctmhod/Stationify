@@ -1,0 +1,3 @@
+- Closing the player from the notification (the X) now stops the sound and leaves the station saved, so you can play it again with one tap instead of searching for it.
+- The station list is saved in one step: if Android closes the app while it is saving, the list can no longer end up half-written and empty.
+- The app never replaces your saved stations with an empty list, and if the list file is ever unreadable it is restored from the backup copy instead of showing an empty screen.
