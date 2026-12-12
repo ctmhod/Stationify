@@ -375,8 +375,8 @@ class CollectionAdapter(private val context: Context, private val collectionAdap
         collection = newCollection
         // update list
         notifyItemRemoved(position)
-        // save collection and broadcast changes
-        CollectionHelper.saveCollection(context, newCollection)
+        // save collection and broadcast changes - the only place that may save an empty list (last station deleted)
+        CollectionHelper.saveCollection(context, newCollection, allowEmpty = true)
     }
 
 
