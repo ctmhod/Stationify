@@ -528,7 +528,9 @@ object FileHelper {
             try {
                 temp.writeText(json)
                 // rename is atomic on the same file system - readers see the old file or the new one, never a mix
-                if (!temp.renameTo(target)) {
+                if (temp.renameTo(target)) {
+                    // the new list is in place
+                } else {
                     target.writeText(json)
                     temp.delete()
                 }
