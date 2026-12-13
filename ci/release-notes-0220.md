@@ -1,0 +1,3 @@
+- About now has the same rows as his other apps, in his order: Check for updates, Source code, Report an issue, Contact developer, Share the app, Privacy policy, and Error log (Android developer options only)
+- Share the app opens the system share sheet with a short description and the download page link
+- Privacy policy opens the app's own policy text, kept inside the app

@@ -93,7 +93,7 @@
     <string name="pref_m3u_export_summary">Save your radio stations to an M3U playlist file that can be imported into other players.</string>
     <string name="pref_m3u_export_title">Export M3U</string>
     <string name="pref_report_issue_summary">github.com/ctmhod/Stationify/issues</string>
-    <string name="pref_report_issue_title">Report issue</string>
+    <string name="pref_report_issue_title">Report an issue</string>
     <string name="pref_theme_selection_mode_dark">Dark mode</string>
     <string name="pref_theme_selection_mode_device_default">Same as device</string>
     <string name="pref_theme_selection_mode_light">Light mode</string>
@@ -240,8 +240,15 @@
     <string name="pref_restore_title">Restore Stations</string>
     <string name="pref_restore_summary">Restore collection of radio stations from backup. Existing stations will be replaced.</string>
     <string name="toastmessage_collection_backup">Backing up radio stations to:</string>
-    <string name="pref_check_updates_title">Check updates</string>
+    <string name="pref_check_updates_title">Check for updates</string>
     <string name="pref_check_updates_summary">Look for a newer version and install it</string>
+    <string name="pref_share_app_title">Share the app</string>
+    <string name="pref_share_app_summary">Send the download link</string>
+    <string name="share_app_text">Stationify: internet radio for Android. Search any station and play it, no account needed. https://ctmhod.github.io/Stationify/</string>
+    <string name="pref_privacy_policy_title">Privacy policy</string>
+    <string name="pref_privacy_policy_summary">What Stationify does with your data</string>
+    <string name="privacy_policy_close">Close</string>
+    <string name="privacy_policy_body">Stationify collects nothing about you. There is no account, no analytics and no advertising.\n\nStation search asks the public Radio Browser directory, which receives the words you type. A station\'s audio and its logo come straight from that station\'s own server.\n\nThe stations you save stay on this phone.\n\nThe app uses the network for four things: the station list, the audio stream, station images, and checking GitHub for a newer version of the app.\n\nNothing is sent to the developer.</string>
     <string name="pref_error_log_title">Error log</string>
     <string name="pref_error_log_summary">View, copy or clear recent app errors</string>
     <string name="error_log_empty">No errors recorded.</string>

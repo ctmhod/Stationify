@@ -251,6 +251,37 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         }
 
 
+        // set up "Share the app" preference
+        val preferenceShareApp: Preference = Preference(context)
+        preferenceShareApp.title = getString(R.string.pref_share_app_title)
+        preferenceShareApp.setIcon(R.drawable.ic_share_24dp)
+        preferenceShareApp.summary = getString(R.string.pref_share_app_summary)
+        preferenceShareApp.setOnPreferenceClickListener {
+            val send = Intent().apply {
+                action = Intent.ACTION_SEND
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, getString(R.string.share_app_text))
+            }
+            try {
+                startActivity(Intent.createChooser(send, getString(R.string.pref_share_app_title)))
+            } catch (e: Exception) {
+                LogHelper.w(TAG, "share sheet failed: ${e.message}")
+            }
+            return@setOnPreferenceClickListener true
+        }
+
+
+        // set up "Privacy policy" preference
+        val preferencePrivacyPolicy: Preference = Preference(context)
+        preferencePrivacyPolicy.title = getString(R.string.pref_privacy_policy_title)
+        preferencePrivacyPolicy.setIcon(R.drawable.ic_privacy_24dp)
+        preferencePrivacyPolicy.summary = getString(R.string.pref_privacy_policy_summary)
+        preferencePrivacyPolicy.setOnPreferenceClickListener {
+            showPrivacyPolicy()
+            return@setOnPreferenceClickListener true
+        }
+
+
         // set up "Error log" preference (only shown when Android Developer options are on)
         val developerOptionsOn: Boolean = android.provider.Settings.Global.getInt(
             (activity as Context).contentResolver, android.provider.Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
@@ -309,6 +340,8 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         preferenceCategoryAbout.contains(preferenceSourceCode)
         preferenceCategoryAbout.contains(preferenceReportIssue)
         preferenceCategoryAbout.contains(preferenceContact)
+        preferenceCategoryAbout.contains(preferenceShareApp)
+        preferenceCategoryAbout.contains(preferencePrivacyPolicy)
         if (developerOptionsOn) preferenceCategoryAbout.contains(preferenceErrorLog)
 
 
@@ -336,9 +369,24 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         screen.addPreference(preferenceSourceCode)
         screen.addPreference(preferenceReportIssue)
         screen.addPreference(preferenceContact)
+        screen.addPreference(preferenceShareApp)
+        screen.addPreference(preferencePrivacyPolicy)
         if (developerOptionsOn) screen.addPreference(preferenceErrorLog)
         for (i in 0 until screen.preferenceCount) { screen.getPreference(i).isSingleLineTitle = false }
         preferenceScreen = screen
+    }
+
+
+
+    /* The app's own privacy policy, kept inside the app */
+    private fun showPrivacyPolicy() {
+        val ctx: Context = activity as Context
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx, R.style.AlertDialogTheme)
+            .setTitle(R.string.pref_privacy_policy_title)
+            .setMessage(R.string.privacy_policy_body)
+            .setPositiveButton(R.string.privacy_policy_close, null)
+            .show()
+        dialog.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background)
     }
 
 
