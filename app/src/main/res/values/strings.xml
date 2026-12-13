@@ -248,6 +248,7 @@
     <string name="pref_privacy_policy_title">Privacy policy</string>
     <string name="pref_privacy_policy_summary">What Stationify does with your data</string>
     <string name="privacy_policy_close">Close</string>
+    <string name="back">Back</string>
     <string name="privacy_policy_body">Stationify collects nothing about you. There is no account, no analytics and no advertising.\n\nStation search asks the public Radio Browser directory, which receives the words you type. A station\'s audio and its logo come straight from that station\'s own server.\n\nThe stations you save stay on this phone.\n\nThe app uses the network for four things: the station list, the audio stream, station images, and checking GitHub for a newer version of the app.\n\nNothing is sent to the developer.</string>
     <string name="pref_error_log_title">Error log</string>
     <string name="pref_error_log_summary">View, copy or clear recent app errors</string>

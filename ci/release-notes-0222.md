@@ -1,0 +1,1 @@
+- Settings now opens with the same header as his other apps: a round back button and a bold title, instead of the plain toolbar arrow

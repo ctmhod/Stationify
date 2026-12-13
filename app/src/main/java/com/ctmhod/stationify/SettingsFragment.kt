@@ -63,10 +63,8 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
             // hide the thin scrollbar line on the right (scrolling itself is unchanged)
             rv.isVerticalScrollBarEnabled = false
         }
-        // show action bar
-        (activity as AppCompatActivity).supportActionBar?.show()
-        (activity as AppCompatActivity).supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        (activity as AppCompatActivity).supportActionBar?.title = getString(R.string.fragment_settings_title)
+        // the same header as his other apps: a round back button and a bold title, no action bar
+        (activity as AppCompatActivity).supportActionBar?.hide()
         appUpdateFlow = AppUpdateFlow(activity as AppCompatActivity)
     }
 
@@ -315,6 +313,9 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
         preferenceKeepAlive.setDefaultValue(PreferencesHelper.loadKeepAlive())
 
 
+        // the header row comes before every category
+        screen.addPreference(HeaderPreference(context) { findNavController().navigateUp() })
+
         // set preference categories
         val preferenceCategoryGeneral: PreferenceCategory = PreferenceCategory(activity as Context)
         preferenceCategoryGeneral.title = getString(R.string.pref_general_title)
@@ -387,6 +388,23 @@ class SettingsFragment: PreferenceFragmentCompat(), YesNoDialog.YesNoDialogListe
             .setPositiveButton(R.string.privacy_policy_close, null)
             .show()
         dialog.window?.setBackgroundDrawableResource(R.drawable.shape_dialog_background)
+    }
+
+
+
+    /** The shared Settings header: round back button, bold title, nothing else. */
+    private class HeaderPreference(context: Context, private val onBack: () -> Unit) :
+        Preference(context) {
+        init {
+            layoutResource = R.layout.pref_settings_header
+            isSelectable = false
+            isPersistent = false
+        }
+
+        override fun onBindViewHolder(holder: androidx.preference.PreferenceViewHolder) {
+            super.onBindViewHolder(holder)
+            holder.itemView.findViewById<View>(R.id.header_back)?.setOnClickListener { onBack() }
+        }
     }
 
 
