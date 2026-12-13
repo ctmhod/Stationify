@@ -1,0 +1,2 @@
+- One APK per release, under one fixed name: Stationify.apk. The download page and the in-app updater both use it
+- About: Check for updates, Source code, Report an issue, Contact developer, Share the app, Privacy policy, and Error log (developer options only)
