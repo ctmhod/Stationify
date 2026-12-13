@@ -62,7 +62,7 @@ button.gh{background:none;border-top:0;border-left:0;border-right:0;font-family:
 <h1>Stationify</h1>
 <p class="tag" data-i="tag">Simple internet radio for Android. Search, pick a station, listen.</p>
 <span class="badge">Latest release</span>
-<a class="btn" id="dl" role="link" aria-disabled="true" tabindex="0" data-state="loading"><span data-i="dl">Download for Android</span><small aria-live="polite">Finding the latest APK…</small></a>
+<a class="btn" id="dl" href="https://github.com/ctmhod/Stationify/releases/latest/download/Stationify.apk" role="link" aria-disabled="true" tabindex="0" data-state="loading"><span data-i="dl">Download for Android</span><small aria-live="polite">Finding the latest APK…</small></a>
 <div class="links">
 
 <div class="ghrow"><button class="gh" id="qrbtn" type="button" data-i="showqr">Show QR code</button><a class="gh" data-i="gh" href="https://github.com/ctmhod/Stationify">View on GitHub</a></div>
@@ -83,6 +83,7 @@ lang.onclick=()=>setLang(lang.dataset.l=="ar"?"en":"ar");
 const dlLink=document.getElementById("dl");
 const releaseApi="https://api.github.com/repos/ctmhod/Stationify/releases/latest";
 const assetBase="https://github.com/ctmhod/Stationify/releases/download/";
+const STATIC_URL="https://github.com/ctmhod/Stationify/releases/latest/download/Stationify.apk";
 const downloadText={
  en:{loading:"Finding the latest APK…",retry:"Could not load the APK. Tap to retry."},
  ar:{loading:"جارٍ البحث عن أحدث ملف APK…",retry:"تعذّر جلب الملف. اضغط لإعادة المحاولة."}
@@ -116,7 +117,7 @@ function loadLatest(){
    const j=await r.json();
    if(typeof j.tag_name!=="string"||!j.tag_name||j.draft||j.prerelease)throw new Error("No stable release");
    const apks=(j.assets||[]).filter(a=>a.state==="uploaded"&&/\.apk$/i.test(a.name));
-   const apk=apks.length===1?apks[0]:apks.find(a=>/[-_.]universal(?:[-_.]|$)/i.test(a.name));
+   const apk=apks.find(a=>a.name.toLowerCase()==="stationify.apk")||(apks.length===1?apks[0]:apks.find(a=>/[-_.]universal(?:[-_.]|$)/i.test(a.name)));
    if(!apk)throw new Error("No universal APK");
    const url=new URL(apk.browser_download_url);
    const expected=new URL(assetBase+encodeURIComponent(j.tag_name)+"/"+encodeURIComponent(apk.name));
