@@ -23,8 +23,8 @@ PY
 open_check(){
   adb shell am force-stop $PK; adb shell monkey -p $PK -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10
   tap "Settings"; sleep 4
-  for i in $(seq 1 12); do has "Check updates" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 2; done
-  tap "Check updates" || log "FAIL row not found"; sleep 9
+  for i in $(seq 1 12); do has "Check for updates" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 2; done
+  tap "Check for updates" || log "FAIL row not found"; sleep 9
 }
 grant(){ for p in ACCESS_FINE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $PK android.permission.$p >/dev/null 2>&1; done; }
 log "=== fresh install 0.2.12, up to date"
@@ -33,7 +33,7 @@ log "$(adb shell dumpsys package $PK | grep versionName | tr -d '\r')"
 adb logcat -c
 open_check; shot latest
 has "You are on the latest version" && log "PASS body: You are on the latest version" || log "FAIL latest body"
-grep -q 'text="Check updates"' /tmp/u.xml && log "PASS title Check updates" || log "FAIL title"
+grep -q 'text="Check for updates"' /tmp/u.xml && log "PASS title Check for updates" || log "FAIL title"
 grep -q 'newest version\|0.2.1' /tmp/u.xml && log "FAIL version number shown" || log "PASS no version number"
 grep -q 'text="Close"' /tmp/u.xml && log "PASS Close button" || log "FAIL Close button"
 tap "Close"

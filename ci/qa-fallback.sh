@@ -23,8 +23,8 @@ PY
 open_check(){
   adb shell am force-stop $PK; adb shell monkey -p $PK -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10
   tap "Settings"; sleep 4
-  for i in $(seq 1 12); do has "Check updates" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 2; done
-  tap "Check updates" || log "FAIL row not found"; sleep 9
+  for i in $(seq 1 12); do has "Check for updates" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 2; done
+  tap "Check for updates" || log "FAIL row not found"; sleep 9
 }
 grant(){ for p in ACCESS_FINE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $PK android.permission.$p >/dev/null 2>&1; done; }
 log "=== failed update check offers the download page"
@@ -48,8 +48,8 @@ sleep 12
 adb shell am force-stop $PK
 adb shell am start -n $PK/com.ctmhod.stationify.MainActivity --es stationify_fake_version 0.0.1 >/dev/null 2>&1; sleep 10
 tap "Settings"; sleep 4
-for i in $(seq 1 12); do has "Check updates" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 2; done
-tap "Check updates"; sleep 12
+for i in $(seq 1 12); do has "Check for updates" && break; adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 2; done
+tap "Check for updates"; sleep 12
 dump; shot state-available
 grep -q 'text="Download"' /tmp/u.xml && log "PASS update available shows Download" || log "FAIL no Download button"
 tap "Download"; sleep 2; dump; shot state-downloading
