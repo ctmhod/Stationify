@@ -1,0 +1,1 @@
+- Settings goes back to the layout it had before: the plain toolbar header, unchanged
