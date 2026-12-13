@@ -78,9 +78,17 @@ def luminance(path):
     return -1
 
 
+def find_exact(root, txt):
+    for n in nodes(root):
+        if (n.get('text') or '').strip() == txt:
+            return n
+    return None
+
+
 def tap_text(txt, scrolls=0):
     for i in range(scrolls + 1):
-        n = find_text(dump(), txt)
+        root = dump()
+        n = find_exact(root, txt) or find_text(root, txt)
         if n is not None:
             x, y = center(n.get('bounds'))
             sh('shell', 'input', 'tap', str(x), str(y)); log(f'tapped {txt}'); return True

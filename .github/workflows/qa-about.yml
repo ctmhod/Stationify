@@ -20,7 +20,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p apks
-          gh release download "${{ inputs.tag }}" -p 'Stationify-v*.apk' -D apks
+          gh release download "${{ inputs.tag }}" -p 'Stationify.apk' -D apks
           ls -l apks
       - name: Enable KVM
         run: |
@@ -35,7 +35,7 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 3072
           disable-animations: true
-          script: python3 ci/qa-about.py "$(ls "$GITHUB_WORKSPACE"/apks/Stationify-v*.apk | head -1)"
+          script: python3 ci/qa-about.py "$(ls "$GITHUB_WORKSPACE"/apks/Stationify.apk | head -1)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
