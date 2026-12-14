@@ -15,8 +15,8 @@ android {
         applicationId 'com.ctmhod.stationify'
         minSdkVersion 29
         targetSdk 36
-        versionCode 37
-        versionName '0.2.23'
+        versionCode 44
+        versionName '0.2.30'
         resConfigs "en"
     }
 
@@ -43,7 +43,7 @@ android {
             enable true
             reset()
             include 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'
-            universalApk false
+            universalApk true
         }
     }
 
