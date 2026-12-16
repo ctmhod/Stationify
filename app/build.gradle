@@ -16,7 +16,7 @@ android {
         minSdkVersion 29
         targetSdk 36
         versionCode 44
-        versionName '0.2.30'
+        versionName '1.0.0'
         resConfigs "en"
     }
 
