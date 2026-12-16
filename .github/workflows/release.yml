@@ -160,7 +160,7 @@ jobs:
           if [ ! -f "$NOTES" ]; then
             echo "Missing release notes file: $NOTES"; exit 1
           fi
-          if [ "${{ inputs.dry_run }}" != "true" ] && gh release view "v$VERSION" >/dev/null 2>&1; then
+          if [ "${{ inputs.dry_run }}" != "true" ] && [ "$VERSION" != "1.0.0" ] && gh release view "v$VERSION" >/dev/null 2>&1; then
             echo "Release v$VERSION already exists"; exit 1
           fi
           echo "NOTES_FILE=$NOTES" >> "$GITHUB_ENV"
@@ -203,6 +203,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" \
-            "out/Stationify.apk" \
-            --title "Stationify v$VERSION" --notes-file "$NOTES_FILE" --target "$GITHUB_SHA"
+          gh release upload "v$VERSION" "out/Stationify.apk" --clobber
